@@ -6,7 +6,7 @@ import '../results.dart';
 
 /// Google search engine.
 class GoogleEngine extends BaseSearchEngine<TextResult> {
-  GoogleEngine({super.proxy, super.timeout, super.verify});
+  GoogleEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'google';
@@ -136,7 +136,7 @@ class GoogleEngine extends BaseSearchEngine<TextResult> {
 
 /// Google Images search engine.
 class GoogleImagesEngine extends BaseSearchEngine<ImagesResult> {
-  GoogleImagesEngine({super.proxy, super.timeout, super.verify});
+  GoogleImagesEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'google_images';

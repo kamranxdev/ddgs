@@ -6,7 +6,7 @@ import '../results.dart';
 
 /// StartPage search engine - private Google search proxy.
 class StartPageEngine extends BaseSearchEngine<TextResult> {
-  StartPageEngine({super.proxy, super.timeout, super.verify});
+  StartPageEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'startpage';

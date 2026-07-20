@@ -6,7 +6,7 @@ import '../results.dart';
 
 /// Brave search engine.
 class BraveEngine extends BaseSearchEngine<TextResult> {
-  BraveEngine({super.proxy, super.timeout, super.verify});
+  BraveEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'brave';

@@ -2,6 +2,7 @@
 library;
 
 import '../base_search_engine.dart';
+import '../http_client.dart';
 import 'bing.dart';
 import 'brave.dart';
 import 'duckduckgo.dart';
@@ -30,58 +31,59 @@ final Map<
           String? proxy,
           Duration? timeout,
           bool verify,
+          HttpClient? httpClient,
         })>> engines = {
   'text': {
-    'bing': ({proxy, timeout, verify = true}) =>
-        BingEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'brave': ({proxy, timeout, verify = true}) =>
-        BraveEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'duckduckgo': ({proxy, timeout, verify = true}) =>
-        DuckDuckGoEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'ecosia': ({proxy, timeout, verify = true}) =>
-        EcosiaEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'google': ({proxy, timeout, verify = true}) =>
-        GoogleEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'mojeek': ({proxy, timeout, verify = true}) =>
-        MojeekEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'qwant': ({proxy, timeout, verify = true}) =>
-        QwantEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'startpage': ({proxy, timeout, verify = true}) =>
-        StartPageEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'wikipedia': ({proxy, timeout, verify = true}) =>
-        WikipediaEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'yahoo': ({proxy, timeout, verify = true}) =>
-        YahooEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'yandex': ({proxy, timeout, verify = true}) =>
-        YandexEngine(proxy: proxy, timeout: timeout, verify: verify),
+    'bing': ({proxy, timeout, verify = true, httpClient}) =>
+        BingEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'brave': ({proxy, timeout, verify = true, httpClient}) =>
+        BraveEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'duckduckgo': ({proxy, timeout, verify = true, httpClient}) =>
+        DuckDuckGoEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'ecosia': ({proxy, timeout, verify = true, httpClient}) =>
+        EcosiaEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'google': ({proxy, timeout, verify = true, httpClient}) =>
+        GoogleEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'mojeek': ({proxy, timeout, verify = true, httpClient}) =>
+        MojeekEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'qwant': ({proxy, timeout, verify = true, httpClient}) =>
+        QwantEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'startpage': ({proxy, timeout, verify = true, httpClient}) =>
+        StartPageEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'wikipedia': ({proxy, timeout, verify = true, httpClient}) =>
+        WikipediaEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'yahoo': ({proxy, timeout, verify = true, httpClient}) =>
+        YahooEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'yandex': ({proxy, timeout, verify = true, httpClient}) =>
+        YandexEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
   },
   'images': {
-    'duckduckgo': ({proxy, timeout, verify = true}) =>
-        DuckDuckGoImagesEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'google': ({proxy, timeout, verify = true}) =>
-        GoogleImagesEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'qwant': ({proxy, timeout, verify = true}) =>
-        QwantImagesEngine(proxy: proxy, timeout: timeout, verify: verify),
+    'duckduckgo': ({proxy, timeout, verify = true, httpClient}) =>
+        DuckDuckGoImagesEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'google': ({proxy, timeout, verify = true, httpClient}) =>
+        GoogleImagesEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'qwant': ({proxy, timeout, verify = true, httpClient}) =>
+        QwantImagesEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
   },
   'videos': {
-    'duckduckgo': ({proxy, timeout, verify = true}) =>
-        DuckDuckGoVideosEngine(proxy: proxy, timeout: timeout, verify: verify),
+    'duckduckgo': ({proxy, timeout, verify = true, httpClient}) =>
+        DuckDuckGoVideosEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
   },
   'news': {
-    'duckduckgo': ({proxy, timeout, verify = true}) =>
-        DuckDuckGoNewsEngine(proxy: proxy, timeout: timeout, verify: verify),
-    'qwant': ({proxy, timeout, verify = true}) =>
-        QwantNewsEngine(proxy: proxy, timeout: timeout, verify: verify),
+    'duckduckgo': ({proxy, timeout, verify = true, httpClient}) =>
+        DuckDuckGoNewsEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
+    'qwant': ({proxy, timeout, verify = true, httpClient}) =>
+        QwantNewsEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
   },
   'books': {},
   'maps': {
-    'duckduckgo': ({proxy, timeout, verify = true}) =>
-        DuckDuckGoMapsEngine(proxy: proxy, timeout: timeout, verify: verify),
+    'duckduckgo': ({proxy, timeout, verify = true, httpClient}) =>
+        DuckDuckGoMapsEngine(proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
   },
   'translations': {
-    'duckduckgo': ({proxy, timeout, verify = true}) =>
+    'duckduckgo': ({proxy, timeout, verify = true, httpClient}) =>
         DuckDuckGoTranslationsEngine(
-            proxy: proxy, timeout: timeout, verify: verify),
+            proxy: proxy, timeout: timeout, verify: verify, httpClient: httpClient),
   },
 };
 

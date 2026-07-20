@@ -7,7 +7,7 @@ import '../results.dart';
 
 /// Yandex search engine.
 class YandexEngine extends BaseSearchEngine<TextResult> {
-  YandexEngine({super.proxy, super.timeout, super.verify});
+  YandexEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'yandex';

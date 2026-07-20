@@ -6,7 +6,7 @@ import '../results.dart';
 
 /// Ecosia search engine - plants trees with ad revenue.
 class EcosiaEngine extends BaseSearchEngine<TextResult> {
-  EcosiaEngine({super.proxy, super.timeout, super.verify});
+  EcosiaEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'ecosia';

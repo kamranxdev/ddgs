@@ -8,7 +8,7 @@ import '../results.dart';
 ///
 /// Note: This is an experimental implementation.
 class DuckDuckGoTranslationsEngine extends BaseSearchEngine<TranslationResult> {
-  DuckDuckGoTranslationsEngine({super.proxy, super.timeout, super.verify});
+  DuckDuckGoTranslationsEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'duckduckgo_translations';

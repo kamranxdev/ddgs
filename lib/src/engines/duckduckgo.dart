@@ -6,7 +6,7 @@ import '../results.dart';
 
 /// DuckDuckGo search engine (stub implementation).
 class DuckDuckGoEngine extends BaseSearchEngine<TextResult> {
-  DuckDuckGoEngine({super.proxy, super.timeout, super.verify});
+  DuckDuckGoEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'duckduckgo';

@@ -6,7 +6,7 @@ import '../results.dart';
 
 /// Wikipedia search engine.
 class WikipediaEngine extends BaseSearchEngine<TextResult> {
-  WikipediaEngine({super.proxy, super.timeout, super.verify});
+  WikipediaEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'wikipedia';

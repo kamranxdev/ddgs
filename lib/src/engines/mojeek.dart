@@ -6,7 +6,7 @@ import '../results.dart';
 
 /// Mojeek search engine.
 class MojeekEngine extends BaseSearchEngine<TextResult> {
-  MojeekEngine({super.proxy, super.timeout, super.verify});
+  MojeekEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'mojeek';

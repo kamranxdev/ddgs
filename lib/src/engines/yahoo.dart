@@ -20,7 +20,7 @@ String extractYahooUrl(String u) {
 
 /// Yahoo search engine.
 class YahooEngine extends BaseSearchEngine<TextResult> {
-  YahooEngine({super.proxy, super.timeout, super.verify});
+  YahooEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'yahoo';

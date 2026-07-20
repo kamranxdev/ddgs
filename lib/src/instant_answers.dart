@@ -120,11 +120,13 @@ class InstantAnswerService {
     String? proxy,
     Duration? timeout,
     bool verify = true,
-  }) : _httpClient = HttpClient(
-          proxy: proxy,
-          timeout: timeout,
-          verify: verify,
-        );
+    HttpClient? httpClient,
+  }) : _httpClient = httpClient ??
+            HttpClient(
+              proxy: proxy,
+              timeout: timeout,
+              verify: verify,
+            );
   final HttpClient _httpClient;
 
   /// Get instant answer for a query using DuckDuckGo's API.

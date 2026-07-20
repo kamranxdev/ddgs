@@ -7,7 +7,7 @@ import '../results.dart';
 
 /// Qwant search engine - privacy-focused European search engine.
 class QwantEngine extends BaseSearchEngine<TextResult> {
-  QwantEngine({super.proxy, super.timeout, super.verify});
+  QwantEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'qwant';
@@ -135,7 +135,7 @@ class QwantEngine extends BaseSearchEngine<TextResult> {
 
 /// Qwant Images search engine.
 class QwantImagesEngine extends BaseSearchEngine<ImagesResult> {
-  QwantImagesEngine({super.proxy, super.timeout, super.verify});
+  QwantImagesEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'qwant_images';
@@ -227,7 +227,7 @@ class QwantImagesEngine extends BaseSearchEngine<ImagesResult> {
 
 /// Qwant News search engine.
 class QwantNewsEngine extends BaseSearchEngine<NewsResult> {
-  QwantNewsEngine({super.proxy, super.timeout, super.verify});
+  QwantNewsEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'qwant_news';

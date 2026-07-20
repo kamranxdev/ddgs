@@ -7,7 +7,7 @@ import '../utils.dart';
 
 /// DuckDuckGo videos search engine.
 class DuckDuckGoVideosEngine extends BaseSearchEngine<VideosResult> {
-  DuckDuckGoVideosEngine({super.proxy, super.timeout, super.verify});
+  DuckDuckGoVideosEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'duckduckgo';

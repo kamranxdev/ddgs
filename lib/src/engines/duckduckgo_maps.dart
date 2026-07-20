@@ -8,7 +8,7 @@ import '../results.dart';
 ///
 /// Note: This is an experimental implementation.
 class DuckDuckGoMapsEngine extends BaseSearchEngine<MapsResult> {
-  DuckDuckGoMapsEngine({super.proxy, super.timeout, super.verify});
+  DuckDuckGoMapsEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'duckduckgo_maps';

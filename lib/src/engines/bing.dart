@@ -25,7 +25,7 @@ String? unwrapBingUrl(String rawUrl) {
 
 /// Bing search engine.
 class BingEngine extends BaseSearchEngine<TextResult> {
-  BingEngine({super.proxy, super.timeout, super.verify});
+  BingEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'bing';

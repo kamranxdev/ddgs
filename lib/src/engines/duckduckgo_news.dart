@@ -7,7 +7,7 @@ import '../utils.dart';
 
 /// DuckDuckGo news search engine.
 class DuckDuckGoNewsEngine extends BaseSearchEngine<NewsResult> {
-  DuckDuckGoNewsEngine({super.proxy, super.timeout, super.verify});
+  DuckDuckGoNewsEngine({super.proxy, super.timeout, super.verify, super.httpClient});
 
   @override
   String get name => 'duckduckgo';

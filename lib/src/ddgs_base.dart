@@ -4,9 +4,12 @@ library;
 import 'dart:async';
 import 'dart:math';
 
+import 'package:http/http.dart' as http;
+
 import 'base_search_engine.dart';
 import 'engines/engines.dart';
 import 'exceptions.dart';
+import 'http_client.dart';
 import 'instant_answers.dart';
 import 'parallel_search.dart';
 import 'platform/platform.dart';
@@ -33,15 +36,32 @@ class DDGS {
     bool verify = true,
     CacheConfig cacheConfig = CacheConfig.disabled,
     int maxRequestsPerSecond = 10,
+    http.Client? client,
   })  : _proxy = expandProxyTbAlias(proxy) ??
             platform.getEnvironmentVariable('DDGS_PROXY'),
         _timeout = timeout ?? const Duration(seconds: 5),
         _verify = verify,
+        _client = client,
         _cache = cacheConfig.enabled ? ResultCache(cacheConfig) : null,
         _rateLimiter = RateLimiter(maxRequestsPerSecond: maxRequestsPerSecond);
   final String? _proxy;
   final Duration _timeout;
   final bool _verify;
+  final http.Client? _client;
+
+  /// Shared header/transport wrapper around the injected [http.Client].
+  HttpClient? _sharedHttpClient;
+  HttpClient? get _engineHttpClient {
+    final client = _client;
+    if (client == null) return null;
+    return _sharedHttpClient ??= HttpClient(
+      client: client,
+      proxy: _proxy,
+      timeout: _timeout,
+      verify: _verify,
+    );
+  }
+
   final Map<Type, BaseSearchEngine> _enginesCache = {};
   final ResultCache? _cache;
   final RateLimiter _rateLimiter;
@@ -56,6 +76,7 @@ class DDGS {
       proxy: _proxy,
       timeout: _timeout,
       verify: _verify,
+      httpClient: _engineHttpClient,
     );
     return _instantAnswerService!;
   }
@@ -91,6 +112,7 @@ class DDGS {
             proxy: _proxy,
             timeout: _timeout,
             verify: _verify,
+            httpClient: _engineHttpClient,
           );
           _enginesCache[engineClass.runtimeType] = instance;
           instances.add(instance);

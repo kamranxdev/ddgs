@@ -91,4 +91,3 @@ class DuckDuckGoEngine extends BaseSearchEngine<TextResult> {
     return results;
   }
 }
-

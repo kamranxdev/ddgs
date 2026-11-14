@@ -175,7 +175,8 @@ void main() {
       expect(results.first.body, contains('Researchers announce'));
       expect(results.first.source, 'Tech Today');
       expect(results.first.date, isNotEmpty);
-      expect(DateTime.parse(results.first.date).isBefore(DateTime.now()), isTrue);
+      expect(
+          DateTime.parse(results.first.date).isBefore(DateTime.now()), isTrue);
     });
   });
 
@@ -192,16 +193,20 @@ void main() {
       final results = engine.extractResults(html);
       expect(results.length, 1);
       expect(results.first.title, 'Learn Dart');
-      expect(results.first.content, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-      expect(results.first.embedUrl, 'https://www.youtube.com/embed/dQw4w9WgXcQ');
+      expect(
+          results.first.content, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+      expect(
+          results.first.embedUrl, 'https://www.youtube.com/embed/dQw4w9WgXcQ');
       expect(results.first.duration, '15 mins');
       expect(results.first.publisher, 'DartTeam');
-      expect(results.first.images['small'], 'https://images.example.com/thumb.jpg');
+      expect(results.first.images['small'],
+          'https://images.example.com/thumb.jpg');
     });
   });
 
   group('BingEngine Payload & Options', () {
-    test('generates correct qft filter and market for US and daily time limit', () {
+    test('generates correct qft filter and market for US and daily time limit',
+        () {
       final engine = BingEngine();
       final payload = engine.buildPayload(
         query: 'weather today',
@@ -216,41 +221,55 @@ void main() {
   });
 
   group('ResultsAggregator & Deduplication', () {
-    test('deduplicates identical URLs with trailing slashes and tracking params', () {
+    test(
+        'deduplicates identical URLs with trailing slashes and tracking params',
+        () {
       final aggregator = ResultsAggregator<TextResult>({'href', 'url'});
-      aggregator.add(TextResult(
-        title: 'Dart Dev',
-        href: 'https://dart.dev/?utm_source=twitter&utm_medium=social',
-        body: 'Official Dart website',
-      ),);
-      aggregator.add(TextResult(
-        title: 'Dart Home',
-        href: 'https://dart.dev/',
-        body: 'Home page',
-      ),);
-      aggregator.add(TextResult(
-        title: 'Dart Dev',
-        href: 'https://dart.dev',
-        body: 'Another link',
-      ),);
+      aggregator.add(
+        TextResult(
+          title: 'Dart Dev',
+          href: 'https://dart.dev/?utm_source=twitter&utm_medium=social',
+          body: 'Official Dart website',
+        ),
+      );
+      aggregator.add(
+        TextResult(
+          title: 'Dart Home',
+          href: 'https://dart.dev/',
+          body: 'Home page',
+        ),
+      );
+      aggregator.add(
+        TextResult(
+          title: 'Dart Dev',
+          href: 'https://dart.dev',
+          body: 'Another link',
+        ),
+      );
 
-      expect(aggregator.results.length, 1, reason: 'Duplicate canonical URLs must be deduplicated');
+      expect(aggregator.results.length, 1,
+          reason: 'Duplicate canonical URLs must be deduplicated');
     });
 
     test('deduplicates identical normalized titles', () {
       final aggregator = ResultsAggregator<TextResult>({'href', 'url'});
-      aggregator.add(TextResult(
-        title: 'Flutter - Build apps for any screen',
-        href: 'https://flutter.dev/page1',
-        body: 'Body 1',
-      ),);
-      aggregator.add(TextResult(
-        title: 'Flutter - Build apps for any screen',
-        href: 'https://flutter.dev/page2',
-        body: 'Body 2',
-      ),);
+      aggregator.add(
+        TextResult(
+          title: 'Flutter - Build apps for any screen',
+          href: 'https://flutter.dev/page1',
+          body: 'Body 1',
+        ),
+      );
+      aggregator.add(
+        TextResult(
+          title: 'Flutter - Build apps for any screen',
+          href: 'https://flutter.dev/page2',
+          body: 'Body 2',
+        ),
+      );
 
-      expect(aggregator.results.length, 1, reason: 'Duplicate titles must be deduplicated');
+      expect(aggregator.results.length, 1,
+          reason: 'Duplicate titles must be deduplicated');
     });
   });
 }

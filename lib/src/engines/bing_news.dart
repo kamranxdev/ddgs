@@ -111,19 +111,20 @@ class BingNewsEngine extends BaseSearchEngine<NewsResult> {
           .trim();
 
       final imgEl = card.querySelector('img');
-      final image = imgEl?.attributes['data-src-hq'] ??
-          imgEl?.attributes['src'] ??
-          '';
+      final image =
+          imgEl?.attributes['data-src-hq'] ?? imgEl?.attributes['src'] ?? '';
 
       if (title.isNotEmpty && url.isNotEmpty) {
-        results.add(NewsResult(
-          title: title,
-          body: body,
-          url: url,
-          source: cleanSource.isNotEmpty ? cleanSource : 'bing',
-          image: image,
-          date: pubDate.toIso8601String(),
-        ),);
+        results.add(
+          NewsResult(
+            title: title,
+            body: body,
+            url: url,
+            source: cleanSource.isNotEmpty ? cleanSource : 'bing',
+            image: image,
+            date: pubDate.toIso8601String(),
+          ),
+        );
       }
     }
 

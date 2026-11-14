@@ -70,16 +70,19 @@ class BingImagesEngine extends BaseSearchEngine<ImagesResult> {
           final murl = decoded['murl']?.toString() ?? '';
           final turl = decoded['turl']?.toString() ?? '';
           final purl = decoded['purl']?.toString() ?? '';
-          final title = decoded['t']?.toString() ?? decoded['desc']?.toString() ?? '';
+          final title =
+              decoded['t']?.toString() ?? decoded['desc']?.toString() ?? '';
 
           if (murl.isNotEmpty) {
-            results.add(ImagesResult(
-              title: title,
-              image: murl,
-              thumbnail: turl.isNotEmpty ? turl : murl,
-              url: purl.isNotEmpty ? purl : murl,
-              source: 'bing',
-            ),);
+            results.add(
+              ImagesResult(
+                title: title,
+                image: murl,
+                thumbnail: turl.isNotEmpty ? turl : murl,
+                url: purl.isNotEmpty ? purl : murl,
+                source: 'bing',
+              ),
+            );
           }
         }
       } catch (_) {

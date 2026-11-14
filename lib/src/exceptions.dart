@@ -3,7 +3,6 @@ library;
 
 /// Base exception class for ddgs.
 class DDGSException implements Exception {
-
   DDGSException(this.message);
   final String message;
 

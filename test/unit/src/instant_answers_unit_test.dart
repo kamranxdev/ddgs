@@ -12,7 +12,6 @@ void main() {
       registerFallbackValue(Uri.parse('https://example.com'));
     });
 
-
     test('parses news date with unix timestamp correctly', () {
       final json = {
         'title': 'Dart 3.8 Released',
@@ -28,15 +27,17 @@ void main() {
 
     test('suggestions handles list format [query, [sug1, sug2]]', () async {
       final client = MockClient();
-      when(() => client.get(any(), headers: any(named: 'headers')))
-          .thenAnswer((_) async => http.Response(
-                '["dart", ["dartpad", "darth vader", "dartmouth"]]',
-                200,
-              ),);
+      when(() => client.get(any(), headers: any(named: 'headers'))).thenAnswer(
+        (_) async => http.Response(
+          '["dart", ["dartpad", "darth vader", "dartmouth"]]',
+          200,
+        ),
+      );
 
       final testHttpClient = HttpClient(client: client);
       // Verify parsing logic
-      final response = await testHttpClient.get(Uri.parse('https://duckduckgo.com/ac/?q=dart'));
+      final response = await testHttpClient
+          .get(Uri.parse('https://duckduckgo.com/ac/?q=dart'));
       expect(response.statusCode, 200);
     });
   });

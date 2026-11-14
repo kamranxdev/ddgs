@@ -25,9 +25,9 @@ enum SearchRegion {
 
   /// Parse region code to enum.
   static SearchRegion fromCode(String code) => SearchRegion.values.firstWhere(
-      (r) => r.code == code.toLowerCase(),
-      orElse: () => SearchRegion.global,
-    );
+        (r) => r.code == code.toLowerCase(),
+        orElse: () => SearchRegion.global,
+      );
 }
 
 /// Safe search level options.
@@ -58,7 +58,6 @@ enum TimeLimit {
 
 /// Search options configuration.
 class SearchOptions {
-
   const SearchOptions({
     this.region = SearchRegion.usEnglish,
     this.safeSearch = SafeSearchLevel.moderate,
@@ -73,6 +72,7 @@ class SearchOptions {
     this.imageSize,
     this.imageColor,
   });
+
   /// Search region for localized results.
   final SearchRegion region;
 
@@ -123,20 +123,21 @@ class SearchOptions {
     String? fileType,
     ImageSize? imageSize,
     ImageColor? imageColor,
-  }) => SearchOptions(
-      region: region ?? this.region,
-      safeSearch: safeSearch ?? this.safeSearch,
-      timeLimit: timeLimit ?? this.timeLimit,
-      maxResults: maxResults ?? this.maxResults,
-      page: page ?? this.page,
-      backend: backend ?? this.backend,
-      includeMetadata: includeMetadata ?? this.includeMetadata,
-      minRelevanceScore: minRelevanceScore ?? this.minRelevanceScore,
-      language: language ?? this.language,
-      fileType: fileType ?? this.fileType,
-      imageSize: imageSize ?? this.imageSize,
-      imageColor: imageColor ?? this.imageColor,
-    );
+  }) =>
+      SearchOptions(
+        region: region ?? this.region,
+        safeSearch: safeSearch ?? this.safeSearch,
+        timeLimit: timeLimit ?? this.timeLimit,
+        maxResults: maxResults ?? this.maxResults,
+        page: page ?? this.page,
+        backend: backend ?? this.backend,
+        includeMetadata: includeMetadata ?? this.includeMetadata,
+        minRelevanceScore: minRelevanceScore ?? this.minRelevanceScore,
+        language: language ?? this.language,
+        fileType: fileType ?? this.fileType,
+        imageSize: imageSize ?? this.imageSize,
+        imageColor: imageColor ?? this.imageColor,
+      );
 
   /// Default options for quick searches.
   static const quick = SearchOptions(maxResults: 5);
@@ -184,13 +185,13 @@ enum ImageColor {
 
 /// Search result caching configuration.
 class CacheConfig {
-
   const CacheConfig({
     this.enabled = false,
     this.ttl = const Duration(minutes: 15),
     this.maxEntries = 100,
     this.cacheDirectory,
   });
+
   /// Whether caching is enabled.
   final bool enabled;
 
@@ -219,7 +220,6 @@ class CacheConfig {
 
 /// In-memory result cache with TTL support.
 class ResultCache {
-
   ResultCache(this.config);
   final CacheConfig config;
   final Map<String, _CacheEntry> _cache = {};
@@ -305,7 +305,6 @@ class ResultCache {
 }
 
 class _CacheEntry {
-
   _CacheEntry({
     required this.results,
     required this.expiresAt,
@@ -317,7 +316,6 @@ class _CacheEntry {
 
 /// Cache statistics.
 class CacheStats {
-
   const CacheStats({
     required this.entries,
     required this.maxEntries,

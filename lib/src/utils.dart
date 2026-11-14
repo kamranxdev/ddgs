@@ -5,7 +5,8 @@ import 'dart:convert';
 import 'exceptions.dart';
 
 /// Normalize text by trimming and collapsing whitespace.
-String normalizeText(String text) => text.trim().replaceAll(RegExp(r'\s+'), ' ');
+String normalizeText(String text) =>
+    text.trim().replaceAll(RegExp(r'\s+'), ' ');
 
 /// Normalize URL by trimming.
 String normalizeUrl(String url) => url.trim();
@@ -65,7 +66,6 @@ String? extractVqd(String htmlContent, String query) {
     return match.group(1);
   }
 
-
   return null;
 }
 
@@ -85,4 +85,3 @@ String unwrapDuckDuckGoUrl(String rawUrl) {
     return rawUrl;
   }
 }
-

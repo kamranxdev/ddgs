@@ -50,7 +50,8 @@ class QwantEngine extends BaseSearchEngine<TextResult> {
     Map<String, dynamic>? extra,
   }) {
     final parts = region.toLowerCase().split('-');
-    final locale = parts.length > 1 ? '${parts[1]}_${parts[0].toUpperCase()}' : 'en_US';
+    final locale =
+        parts.length > 1 ? '${parts[1]}_${parts[0].toUpperCase()}' : 'en_US';
 
     final safeLevel = {
       'off': '0',
@@ -174,7 +175,8 @@ class QwantImagesEngine extends BaseSearchEngine<ImagesResult> {
     Map<String, dynamic>? extra,
   }) {
     final parts = region.toLowerCase().split('-');
-    final locale = parts.length > 1 ? '${parts[1]}_${parts[0].toUpperCase()}' : 'en_US';
+    final locale =
+        parts.length > 1 ? '${parts[1]}_${parts[0].toUpperCase()}' : 'en_US';
 
     return {
       'q': query,
@@ -205,15 +207,17 @@ class QwantImagesEngine extends BaseSearchEngine<ImagesResult> {
           final height = item['height']?.toString() ?? '';
 
           if (mediaUrl.isNotEmpty) {
-            results.add(ImagesResult(
-              title: title,
-              image: mediaUrl,
-              thumbnail: thumbnailUrl,
-              url: sourceUrl,
-              width: width,
-              height: height,
-              source: 'qwant',
-            ),);
+            results.add(
+              ImagesResult(
+                title: title,
+                image: mediaUrl,
+                thumbnail: thumbnailUrl,
+                url: sourceUrl,
+                width: width,
+                height: height,
+                source: 'qwant',
+              ),
+            );
           }
         }
       }
@@ -266,7 +270,8 @@ class QwantNewsEngine extends BaseSearchEngine<NewsResult> {
     Map<String, dynamic>? extra,
   }) {
     final parts = region.toLowerCase().split('-');
-    final locale = parts.length > 1 ? '${parts[1]}_${parts[0].toUpperCase()}' : 'en_US';
+    final locale =
+        parts.length > 1 ? '${parts[1]}_${parts[0].toUpperCase()}' : 'en_US';
 
     return {
       'q': query,
@@ -297,14 +302,16 @@ class QwantNewsEngine extends BaseSearchEngine<NewsResult> {
           final thumbnail = item['thumbnail'] as String?;
 
           if (title.isNotEmpty && url.isNotEmpty) {
-            results.add(NewsResult(
-              title: title,
-              url: url,
-              body: desc,
-              date: date,
-              source: source,
-              image: thumbnail ?? '',
-            ),);
+            results.add(
+              NewsResult(
+                title: title,
+                url: url,
+                body: desc,
+                date: date,
+                source: source,
+                image: thumbnail ?? '',
+              ),
+            );
           }
         }
       }

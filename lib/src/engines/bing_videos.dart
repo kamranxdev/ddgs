@@ -74,13 +74,20 @@ class BingVideosEngine extends BaseSearchEngine<VideosResult> {
         // e.g. "Title from YouTube · Duration: 10 mins · uploaded by Channel"
         final parts = ariaLabel.split(' · ');
         if (parts.isNotEmpty) {
-          title = parts[0].replaceAll(RegExp(r'\s+from\s+[A-Za-z0-9]+$'), '').trim();
+          title = parts[0]
+              .replaceAll(RegExp(r'\s+from\s+[A-Za-z0-9]+$'), '')
+              .trim();
         }
         for (final p in parts) {
           if (p.toLowerCase().contains('duration:')) {
-            duration = p.replaceFirst(RegExp(r'duration:\s*', caseSensitive: false), '').trim();
+            duration = p
+                .replaceFirst(RegExp(r'duration:\s*', caseSensitive: false), '')
+                .trim();
           } else if (p.toLowerCase().contains('uploaded by')) {
-            publisher = p.replaceFirst(RegExp(r'uploaded by\s*', caseSensitive: false), '').trim();
+            publisher = p
+                .replaceFirst(
+                    RegExp(r'uploaded by\s*', caseSensitive: false), '')
+                .trim();
           }
         }
       }
@@ -91,28 +98,30 @@ class BingVideosEngine extends BaseSearchEngine<VideosResult> {
       }
 
       final imgEl = el.querySelector('img');
-      final thumb = imgEl?.attributes['data-src-hq'] ??
-          imgEl?.attributes['src'] ??
-          '';
+      final thumb =
+          imgEl?.attributes['data-src-hq'] ?? imgEl?.attributes['src'] ?? '';
 
       // Generate actual playable embed URL for YouTube and other video platforms
       var embedUrl = videoUrl;
-      final ytMatch = RegExp(r'(?:youtube\.com\/(?:watch\?v=|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})')
+      final ytMatch = RegExp(
+              r'(?:youtube\.com\/(?:watch\?v=|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})')
           .firstMatch(videoUrl);
       if (ytMatch != null) {
         final videoId = ytMatch.group(1);
         embedUrl = 'https://www.youtube.com/embed/$videoId';
       }
 
-      results.add(VideosResult(
-        title: title,
-        content: videoUrl,
-        embedUrl: embedUrl,
-        duration: duration,
-        publisher: publisher,
-        provider: 'bing',
-        images: thumb.isNotEmpty ? {'large': thumb, 'small': thumb} : {},
-      ),);
+      results.add(
+        VideosResult(
+          title: title,
+          content: videoUrl,
+          embedUrl: embedUrl,
+          duration: duration,
+          publisher: publisher,
+          provider: 'bing',
+          images: thumb.isNotEmpty ? {'large': thumb, 'small': thumb} : {},
+        ),
+      );
     }
 
     return results;

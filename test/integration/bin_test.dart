@@ -5,97 +5,102 @@ import 'package:ddgs/ddgs.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('Full integration suite', () async {
-    print('🔍 DDGS Integration Tests\n');
-    print('=' * 60);
+  test(
+    'Full integration suite',
+    () async {
+      print('🔍 DDGS Integration Tests\n');
+      print('=' * 60);
 
-    final ddgs = DDGS();
+      final ddgs = DDGS();
 
-    try {
-      // Test 1: Basic text search
-      print('\n✅ Test 1: Basic Text Search');
-      print('-' * 60);
-      await testBasicTextSearch(ddgs);
+      try {
+        // Test 1: Basic text search
+        print('\n✅ Test 1: Basic Text Search');
+        print('-' * 60);
+        await testBasicTextSearch(ddgs);
 
-      // Test 2: Text search with options
-      print('\n✅ Test 2: Text Search with Different Regions');
-      print('-' * 60);
-      await testSearchByRegion(ddgs);
+        // Test 2: Text search with options
+        print('\n✅ Test 2: Text Search with Different Regions');
+        print('-' * 60);
+        await testSearchByRegion(ddgs);
 
-      // Test 3: Typed text search
-      print('\n✅ Test 3: Typed Text Search (Strongly-Typed Results)');
-      print('-' * 60);
-      await testTypedSearch(ddgs);
+        // Test 3: Typed text search
+        print('\n✅ Test 3: Typed Text Search (Strongly-Typed Results)');
+        print('-' * 60);
+        await testTypedSearch(ddgs);
 
-      // Test 4: Image search
-      print('\n✅ Test 4: Image Search');
-      print('-' * 60);
-      await testImageSearch(ddgs);
+        // Test 4: Image search
+        print('\n✅ Test 4: Image Search');
+        print('-' * 60);
+        await testImageSearch(ddgs);
 
-      // Test 5: Video search
-      print('\n✅ Test 5: Video Search');
-      print('-' * 60);
-      await testVideoSearch(ddgs);
+        // Test 5: Video search
+        print('\n✅ Test 5: Video Search');
+        print('-' * 60);
+        await testVideoSearch(ddgs);
 
-      // Test 6: News search
-      print('\n✅ Test 6: News Search');
-      print('-' * 60);
-      await testNewsSearch(ddgs);
+        // Test 6: News search
+        print('\n✅ Test 6: News Search');
+        print('-' * 60);
+        await testNewsSearch(ddgs);
 
-      // Test 7: Time-limited search
-      print('\n✅ Test 7: Time-Limited Search (Last 24 Hours)');
-      print('-' * 60);
-      await testTimeLimitedSearch(ddgs);
+        // Test 7: Time-limited search
+        print('\n✅ Test 7: Time-Limited Search (Last 24 Hours)');
+        print('-' * 60);
+        await testTimeLimitedSearch(ddgs);
 
-      // Test 8: Safe search levels
-      print('\n✅ Test 8: Safe Search Levels');
-      print('-' * 60);
-      await testSafeSearch(ddgs);
+        // Test 8: Safe search levels
+        print('\n✅ Test 8: Safe Search Levels');
+        print('-' * 60);
+        await testSafeSearch(ddgs);
 
-      // Test 9: Pagination
-      print('\n✅ Test 9: Pagination');
-      print('-' * 60);
-      await testPagination(ddgs);
+        // Test 9: Pagination
+        print('\n✅ Test 9: Pagination');
+        print('-' * 60);
+        await testPagination(ddgs);
 
-      // Test 10: Instant answers
-      print('\n✅ Test 10: Instant Answers');
-      print('-' * 60);
-      await testInstantAnswers(ddgs);
+        // Test 10: Instant answers
+        print('\n✅ Test 10: Instant Answers');
+        print('-' * 60);
+        await testInstantAnswers(ddgs);
 
-      // Test 11: Suggestions
-      print('\n✅ Test 11: Search Suggestions');
-      print('-' * 60);
-      await testSuggestions(ddgs);
+        // Test 11: Suggestions
+        print('\n✅ Test 11: Search Suggestions');
+        print('-' * 60);
+        await testSuggestions(ddgs);
 
-      // Test 12: Spelling correction
-      print('\n✅ Test 12: Spelling Correction');
-      print('-' * 60);
-      await testSpellingCorrection(ddgs);
+        // Test 12: Spelling correction
+        print('\n✅ Test 12: Spelling Correction');
+        print('-' * 60);
+        await testSpellingCorrection(ddgs);
 
-      // Test 13: Batch search
-      print('\n✅ Test 13: Batch Search (Multiple Queries)');
-      print('-' * 60);
-      await testBatchSearch(ddgs);
+        // Test 13: Batch search
+        print('\n✅ Test 13: Batch Search (Multiple Queries)');
+        print('-' * 60);
+        await testBatchSearch(ddgs);
 
-      // Test 14: Cache functionality
-      print('\n✅ Test 14: Cache Functionality');
-      print('-' * 60);
-      await testCache(ddgs);
+        // Test 14: Cache functionality
+        print('\n✅ Test 14: Cache Functionality');
+        print('-' * 60);
+        await testCache(ddgs);
 
-      // Test 15: Error handling
-      print('\n✅ Test 15: Error Handling');
-      print('-' * 60);
-      await testErrorHandling(ddgs);
+        // Test 15: Error handling
+        print('\n✅ Test 15: Error Handling');
+        print('-' * 60);
+        await testErrorHandling(ddgs);
 
-      print('\n${'=' * 60}');
-      print('✨ All integration tests completed successfully!');
-    } catch (e) {
-      print('\n❌ Error during tests: $e');
-      rethrow;
-    } finally {
-      ddgs.close();
-    }
-  }, skip: 'Live integration tests - run with --run-skipped', timeout: const Timeout(Duration(minutes: 3)),);
+        print('\n${'=' * 60}');
+        print('✨ All integration tests completed successfully!');
+      } catch (e) {
+        print('\n❌ Error during tests: $e');
+        rethrow;
+      } finally {
+        ddgs.close();
+      }
+    },
+    skip: 'Live integration tests - run with --run-skipped',
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 }
 
 Future<void> testBasicTextSearch(DDGS ddgs) async {
@@ -115,8 +120,10 @@ Future<void> testBasicTextSearch(DDGS ddgs) async {
 
     expect(title, isNotEmpty, reason: 'Result title must not be empty');
     expect(href, isNotEmpty, reason: 'Result URL must not be empty');
-    expect(Uri.parse(href).hasScheme, isTrue, reason: 'Result URL must be a valid URI');
-    expect(seenHrefs.contains(href), isFalse, reason: 'Duplicate URL detected: $href');
+    expect(Uri.parse(href).hasScheme, isTrue,
+        reason: 'Result URL must be a valid URI');
+    expect(seenHrefs.contains(href), isFalse,
+        reason: 'Duplicate URL detected: $href');
     seenHrefs.add(href);
 
     print('  ${i + 1}. $title');
@@ -142,7 +149,8 @@ Future<void> testSearchByRegion(DDGS ddgs) async {
       region: code,
       maxResults: 1,
     );
-    expect(results, isNotEmpty, reason: 'Region $name must return at least 1 result');
+    expect(results, isNotEmpty,
+        reason: 'Region $name must return at least 1 result');
     final title = results.first['title'] as String;
     final href = results.first['href'] as String;
     expect(title, isNotEmpty);
@@ -190,7 +198,8 @@ Future<void> testImageSearch(DDGS ddgs) async {
     expect(result.title, isNotEmpty);
     expect(result.imageUrl, isNotEmpty);
     final uri = Uri.tryParse(result.imageUrl);
-    expect(uri != null && uri.hasScheme, isTrue, reason: 'Image URL must be valid');
+    expect(uri != null && uri.hasScheme, isTrue,
+        reason: 'Image URL must be valid');
 
     print('  ${i + 1}. Title: ${result.title}');
     print('     Image URL: ${result.imageUrl}');
@@ -218,7 +227,8 @@ Future<void> testVideoSearch(DDGS ddgs) async {
     final result = results[i];
     expect(result.title, isNotEmpty);
     expect(result.embedUrl, isNotEmpty);
-    expect(result.embedUrl.startsWith('https://'), isTrue, reason: 'Embed URL must start with https://');
+    expect(result.embedUrl.startsWith('https://'), isTrue,
+        reason: 'Embed URL must start with https://');
     print('  ${i + 1}. Title: ${result.title}');
     print('     Publisher: ${result.publisher ?? 'Unknown'}');
     print(
@@ -263,7 +273,8 @@ Future<void> testTimeLimitedSearch(DDGS ddgs) async {
     maxResults: 2,
   );
 
-  expect(results, isNotEmpty, reason: 'Time-limited search must return results');
+  expect(results, isNotEmpty,
+      reason: 'Time-limited search must return results');
   print('Found ${results.length} results from the last 24 hours:\n');
   for (var i = 0; i < results.length && i < 2; i++) {
     final result = results[i];
@@ -319,7 +330,8 @@ Future<void> testPagination(DDGS ddgs) async {
   // Verify that page 1 and page 2 contain different results
   final page1First = pageResults[1]!.first['href'];
   final page2First = pageResults[2]!.first['href'];
-  expect(page1First != page2First, isTrue, reason: 'Pagination must advance to different results across pages');
+  expect(page1First != page2First, isTrue,
+      reason: 'Pagination must advance to different results across pages');
 }
 
 Future<void> testInstantAnswers(DDGS ddgs) async {
@@ -331,8 +343,10 @@ Future<void> testInstantAnswers(DDGS ddgs) async {
     print('Query: "$query"');
     final answer = await ddgs.instantAnswer(query);
 
-    expect(answer, isNotNull, reason: 'Query "$query" must return an instant answer');
-    expect(answer!.hasContent, isTrue, reason: 'Instant answer must have content');
+    expect(answer, isNotNull,
+        reason: 'Query "$query" must return an instant answer');
+    expect(answer!.hasContent, isTrue,
+        reason: 'Instant answer must have content');
     expect(answer.answer, isNotEmpty);
     print('  Answer: ${answer.answer}');
     print('  Source: ${answer.source}');
@@ -384,11 +398,13 @@ Future<void> testBatchSearch(DDGS ddgs) async {
     options: const SearchOptions(maxResults: 1),
   );
 
-  expect(results.keys, containsAll(queries), reason: 'Batch search must contain all query keys');
+  expect(results.keys, containsAll(queries),
+      reason: 'Batch search must contain all query keys');
 
   for (final query in queries) {
     final queryResults = results[query] ?? [];
-    expect(queryResults, isNotEmpty, reason: 'Batch query "$query" must return results');
+    expect(queryResults, isNotEmpty,
+        reason: 'Batch query "$query" must return results');
     print('Query: "$query"');
     print('  First result: ${queryResults.first['title']}');
     print('');
@@ -411,7 +427,8 @@ Future<void> testCache(DDGS ddgs) async {
     );
     final duration1 = DateTime.now().difference(start);
     expect(results1, isNotEmpty, reason: '1st search must return results');
-    print('   Found ${results1.length} results in ${duration1.inMilliseconds}ms');
+    print(
+        '   Found ${results1.length} results in ${duration1.inMilliseconds}ms');
 
     print('2nd search (from cache):');
     final start2 = DateTime.now();
@@ -421,13 +438,16 @@ Future<void> testCache(DDGS ddgs) async {
       options: options,
     );
     final duration2 = DateTime.now().difference(start2);
-    expect(results2, isNotEmpty, reason: '2nd search must return results from cache');
+    expect(results2, isNotEmpty,
+        reason: '2nd search must return results from cache');
     expect(results2.length, equals(results1.length));
-    print('   Found ${results2.length} results in ${duration2.inMilliseconds}ms');
+    print(
+        '   Found ${results2.length} results in ${duration2.inMilliseconds}ms');
 
     final stats = cachedDdgs.cacheStats;
     expect(stats, isNotNull);
-    expect(stats!.entries, greaterThan(0), reason: 'Cache must have entries stored');
+    expect(stats!.entries, greaterThan(0),
+        reason: 'Cache must have entries stored');
     print('\nCache Statistics:');
     print('   Entries: ${stats.entries}');
     print('   Max entries: ${stats.maxEntries}');
@@ -445,7 +465,8 @@ Future<void> testErrorHandling(DDGS ddgs) async {
     await ddgs.text('');
     fail('Should have thrown DDGSException');
   } catch (e) {
-    expect(e, isA<DDGSException>(), reason: 'Empty query must throw DDGSException');
+    expect(e, isA<DDGSException>(),
+        reason: 'Empty query must throw DDGSException');
     print('  ✓ Correctly caught: $e\n');
   }
 

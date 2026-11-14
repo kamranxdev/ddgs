@@ -41,11 +41,12 @@ class OpenLibraryBooksEngine extends BaseSearchEngine<BooksResult> {
     String? timelimit,
     int page = 1,
     Map<String, dynamic>? extra,
-  }) => {
-      'q': query,
-      'limit': '20',
-      'page': '$page',
-    };
+  }) =>
+      {
+        'q': query,
+        'limit': '20',
+        'page': '$page',
+      };
 
   @override
   List<BooksResult> extractResults(String htmlText) {
@@ -60,22 +61,27 @@ class OpenLibraryBooksEngine extends BaseSearchEngine<BooksResult> {
 
         final title = doc['title']?.toString() ?? '';
         final authors = doc['author_name'] as List<dynamic>?;
-        final author = authors?.isNotEmpty ?? false ? authors!.first.toString() : '';
+        final author =
+            authors?.isNotEmpty ?? false ? authors!.first.toString() : '';
         final publishers = doc['publisher'] as List<dynamic>?;
-        final publisher = publishers?.isNotEmpty ?? false ? publishers!.first.toString() : '';
+        final publisher =
+            publishers?.isNotEmpty ?? false ? publishers!.first.toString() : '';
         final firstPublishYear = doc['first_publish_year'];
-        final info = firstPublishYear != null ? 'Published: $firstPublishYear' : '';
+        final info =
+            firstPublishYear != null ? 'Published: $firstPublishYear' : '';
         final key = doc['key']?.toString() ?? '';
         final url = key.isNotEmpty ? 'https://openlibrary.org$key' : '';
 
         if (title.isNotEmpty) {
-          results.add(BooksResult(
-            title: title,
-            author: author,
-            publisher: publisher,
-            info: info,
-            url: url,
-          ),);
+          results.add(
+            BooksResult(
+              title: title,
+              author: author,
+              publisher: publisher,
+              info: info,
+              url: url,
+            ),
+          );
         }
       }
     } catch (_) {

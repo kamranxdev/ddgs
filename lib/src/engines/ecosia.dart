@@ -76,7 +76,7 @@ class EcosiaEngine extends BaseSearchEngine<TextResult> {
   List<TextResult> extractResults(String htmlText) {
     final results = <TextResult>[];
     final document = extractTree(htmlText);
-    
+
     // Try primary selector
     var items = document.querySelectorAll(itemsSelector);
     if (items.isEmpty) {

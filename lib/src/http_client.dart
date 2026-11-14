@@ -144,4 +144,3 @@ class HttpClient {
     _client.close();
   }
 }
-

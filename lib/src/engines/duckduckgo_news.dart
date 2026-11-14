@@ -119,14 +119,16 @@ class DuckDuckGoNewsEngine extends BaseSearchEngine<NewsResult> {
       for (final item in items) {
         if (item is! Map<String, dynamic>) continue;
 
-        results.add(NewsResult(
-          date: item['date']?.toString() ?? '',
-          title: item['title']?.toString() ?? '',
-          body: item['excerpt']?.toString() ?? '',
-          url: item['url']?.toString() ?? '',
-          image: item['image']?.toString() ?? '',
-          source: item['source']?.toString() ?? '',
-        ),);
+        results.add(
+          NewsResult(
+            date: item['date']?.toString() ?? '',
+            title: item['title']?.toString() ?? '',
+            body: item['excerpt']?.toString() ?? '',
+            url: item['url']?.toString() ?? '',
+            image: item['image']?.toString() ?? '',
+            source: item['source']?.toString() ?? '',
+          ),
+        );
       }
     } catch (e) {
       // Return empty list on parse error

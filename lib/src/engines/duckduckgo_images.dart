@@ -144,15 +144,17 @@ class DuckDuckGoImagesEngine extends BaseSearchEngine<ImagesResult> {
       for (final item in items) {
         if (item is! Map<String, dynamic>) continue;
 
-        results.add(ImagesResult(
-          title: item['title']?.toString() ?? '',
-          image: item['image']?.toString() ?? '',
-          thumbnail: item['thumbnail']?.toString() ?? '',
-          url: item['url']?.toString() ?? '',
-          height: item['height']?.toString() ?? '',
-          width: item['width']?.toString() ?? '',
-          source: item['source']?.toString() ?? '',
-        ),);
+        results.add(
+          ImagesResult(
+            title: item['title']?.toString() ?? '',
+            image: item['image']?.toString() ?? '',
+            thumbnail: item['thumbnail']?.toString() ?? '',
+            url: item['url']?.toString() ?? '',
+            height: item['height']?.toString() ?? '',
+            width: item['width']?.toString() ?? '',
+            source: item['source']?.toString() ?? '',
+          ),
+        );
       }
     } catch (e) {
       // Return empty list on parse error

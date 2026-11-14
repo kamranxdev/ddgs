@@ -213,7 +213,6 @@ class RateLimiter {
     recordRequest(engine);
   }
 
-
   /// Get time until next available slot.
   Duration? timeUntilNextSlot(String engine) {
     _cleanupOldRequests(engine);

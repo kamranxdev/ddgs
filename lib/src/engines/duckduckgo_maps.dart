@@ -46,12 +46,13 @@ class DuckDuckGoMapsEngine extends BaseSearchEngine<MapsResult> {
     String? timelimit,
     int page = 1,
     Map<String, dynamic>? extra,
-  }) => {
-      'q': query,
-      'format': 'json',
-      'addressdetails': '1',
-      'limit': '15',
-    };
+  }) =>
+      {
+        'q': query,
+        'format': 'json',
+        'addressdetails': '1',
+        'limit': '15',
+      };
 
   @override
   List<MapsResult> extractResults(String htmlText) {
@@ -73,20 +74,24 @@ class DuckDuckGoMapsEngine extends BaseSearchEngine<MapsResult> {
         final url = osmType.isNotEmpty && osmId.isNotEmpty
             ? 'https://www.openstreetmap.org/$osmType/$osmId'
             : '';
-        final placeType = item['type']?.toString() ?? item['class']?.toString() ?? '';
+        final placeType =
+            item['type']?.toString() ?? item['class']?.toString() ?? '';
 
-        final title = name.isNotEmpty ? name : displayName.split(',').first.trim();
+        final title =
+            name.isNotEmpty ? name : displayName.split(',').first.trim();
 
         if (title.isNotEmpty || displayName.isNotEmpty) {
-          results.add(MapsResult(
-            title: title,
-            href: url,
-            address: displayName,
-            latitude: lat,
-            longitude: lon,
-            description: placeType,
-            source: 'OpenStreetMap',
-          ),);
+          results.add(
+            MapsResult(
+              title: title,
+              href: url,
+              address: displayName,
+              latitude: lat,
+              longitude: lon,
+              description: placeType,
+              source: 'OpenStreetMap',
+            ),
+          );
         }
       }
     } catch (_) {

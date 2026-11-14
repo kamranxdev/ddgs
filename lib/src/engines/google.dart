@@ -95,7 +95,7 @@ class GoogleEngine extends BaseSearchEngine<TextResult> {
   List<TextResult> extractResults(String htmlText) {
     final results = <TextResult>[];
     final document = extractTree(htmlText);
-    
+
     // Try multiple selectors for Google's varying HTML structure
     var items = document.querySelectorAll(itemsSelector);
     if (items.isEmpty) {
@@ -111,7 +111,7 @@ class GoogleEngine extends BaseSearchEngine<TextResult> {
       var linkElement = item.querySelector('a[href^="http"]');
       linkElement ??= item.querySelector('a[data-ved]');
       var href = linkElement?.attributes['href'] ?? '';
-      
+
       // Clean Google redirect URLs
       if (href.startsWith('/url?')) {
         final uri = Uri.tryParse('https://google.com$href');
@@ -125,7 +125,9 @@ class GoogleEngine extends BaseSearchEngine<TextResult> {
       bodyElement ??= item.querySelector('div[style*="line-clamp"]');
       final body = bodyElement?.text ?? '';
 
-      if (title.isNotEmpty && href.isNotEmpty && !href.contains('google.com/search')) {
+      if (title.isNotEmpty &&
+          href.isNotEmpty &&
+          !href.contains('google.com/search')) {
         results.add(TextResult(title: title, href: href, body: body));
       }
     }
@@ -182,20 +184,23 @@ class GoogleImagesEngine extends BaseSearchEngine<ImagesResult> {
   @override
   List<ImagesResult> extractResults(String htmlText) {
     final results = <ImagesResult>[];
-    
+
     // Google images are loaded via JavaScript, so we parse embedded JSON
-    final regex = RegExp(r'\["(https?://[^"]+\.(jpg|jpeg|png|gif|webp))"[^\]]*\]');
+    final regex =
+        RegExp(r'\["(https?://[^"]+\.(jpg|jpeg|png|gif|webp))"[^\]]*\]');
     final matches = regex.allMatches(htmlText);
 
     for (final match in matches.take(20)) {
       final imageUrl = match.group(1);
       if (imageUrl != null && !imageUrl.contains('gstatic.com')) {
-        results.add(ImagesResult(
-          image: imageUrl,
-          url: imageUrl,
-          title: 'Google Image',
-          source: 'google',
-        ),);
+        results.add(
+          ImagesResult(
+            image: imageUrl,
+            url: imageUrl,
+            title: 'Google Image',
+            source: 'google',
+          ),
+        );
       }
     }
 

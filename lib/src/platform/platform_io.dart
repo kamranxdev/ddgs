@@ -35,4 +35,3 @@ class PlatformImpl implements PlatformAdapter {
 }
 
 final platform = PlatformImpl();
-

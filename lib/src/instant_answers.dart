@@ -19,7 +19,6 @@ enum InstantAnswerType {
 
 /// Represents an instant answer (direct answer to a query).
 class InstantAnswer {
-
   const InstantAnswer({
     required this.answer,
     required this.source,
@@ -30,6 +29,7 @@ class InstantAnswer {
     this.relatedTopics = const [],
     this.infobox,
   });
+
   /// The answer text.
   final String answer;
 
@@ -72,7 +72,6 @@ class InstantAnswer {
 
 /// Related topic from instant answer.
 class RelatedTopic {
-
   const RelatedTopic({
     required this.text,
     required this.url,
@@ -91,12 +90,12 @@ class RelatedTopic {
 
 /// Search suggestion/autocomplete result.
 class SearchSuggestion {
-
   const SearchSuggestion({
     required this.suggestion,
     this.score = 0,
     this.category,
   });
+
   /// The suggested query.
   final String suggestion;
 
@@ -115,7 +114,6 @@ class SearchSuggestion {
 
 /// Service for fetching instant answers and suggestions.
 class InstantAnswerService {
-
   InstantAnswerService({
     String? proxy,
     Duration? timeout,
@@ -238,12 +236,15 @@ class InstantAnswerService {
       if (title.isEmpty || fullExtract.isEmpty) return null;
 
       // Extract the first paragraph/lead sentence
-      final paragraphs = fullExtract.split('\n').where((p) => p.trim().isNotEmpty).toList();
-      final extract = paragraphs.isNotEmpty ? paragraphs.first.trim() : fullExtract.trim();
+      final paragraphs =
+          fullExtract.split('\n').where((p) => p.trim().isNotEmpty).toList();
+      final extract =
+          paragraphs.isNotEmpty ? paragraphs.first.trim() : fullExtract.trim();
 
       final original = page['original'] as Map<String, dynamic>?;
       final thumbnail = original?['source'] as String?;
-      final pageUrl = 'https://en.wikipedia.org/wiki/${Uri.encodeComponent(title.replaceAll(' ', '_'))}';
+      final pageUrl =
+          'https://en.wikipedia.org/wiki/${Uri.encodeComponent(title.replaceAll(' ', '_'))}';
 
       return InstantAnswer(
         answer: extract,
@@ -261,7 +262,9 @@ class InstantAnswerService {
   InstantAnswer? _parseInstantAnswer(Map<String, dynamic> data) {
     final heading = data['Heading'] as String? ?? '';
     final rawAbstract = data['AbstractText'] as String? ?? '';
-    final abstractText = rawAbstract.isNotEmpty ? rawAbstract : (data['Abstract'] as String? ?? '');
+    final abstractText = rawAbstract.isNotEmpty
+        ? rawAbstract
+        : (data['Abstract'] as String? ?? '');
     final answer = data['Answer'] as String? ?? '';
     final definition = data['Definition'] as String? ?? '';
     final abstractSource = data['AbstractSource'] as String? ?? '';
@@ -334,13 +337,17 @@ class InstantAnswerService {
 
   InstantAnswerType _inferAnswerType(String answer) {
     final lower = answer.toLowerCase();
-    if (lower.contains('°c') || lower.contains('°f') || lower.contains('weather')) {
+    if (lower.contains('°c') ||
+        lower.contains('°f') ||
+        lower.contains('weather')) {
       return InstantAnswerType.weather;
     }
     if (RegExp(r'^\d+(\.\d+)?$').hasMatch(answer) || lower.contains('=')) {
       return InstantAnswerType.calculation;
     }
-    if (lower.contains('km') || lower.contains('miles') || lower.contains('meters')) {
+    if (lower.contains('km') ||
+        lower.contains('miles') ||
+        lower.contains('meters')) {
       return InstantAnswerType.conversion;
     }
     return InstantAnswerType.unknown;
@@ -360,28 +367,36 @@ class InstantAnswerService {
           if (item is Map<String, dynamic>) {
             final phrase = item['phrase'] as String? ?? '';
             if (phrase.isNotEmpty) {
-              suggestions.add(SearchSuggestion(
-                suggestion: phrase,
-                score: 100 - index * 5,
-              ),);
+              suggestions.add(
+                SearchSuggestion(
+                  suggestion: phrase,
+                  score: 100 - index * 5,
+                ),
+              );
               index++;
             }
           } else if (item is List) {
             for (final subItem in item) {
               final str = subItem.toString().trim();
               if (str.isNotEmpty && !str.startsWith('http')) {
-                suggestions.add(SearchSuggestion(
-                  suggestion: str,
-                  score: 100 - index * 5,
-                ),);
+                suggestions.add(
+                  SearchSuggestion(
+                    suggestion: str,
+                    score: 100 - index * 5,
+                  ),
+                );
                 index++;
               }
             }
-          } else if (item is String && item.toLowerCase() != cleanQuery.toLowerCase() && !item.startsWith('http')) {
-            suggestions.add(SearchSuggestion(
-              suggestion: item,
-              score: 100 - index * 5,
-            ),);
+          } else if (item is String &&
+              item.toLowerCase() != cleanQuery.toLowerCase() &&
+              !item.startsWith('http')) {
+            suggestions.add(
+              SearchSuggestion(
+                suggestion: item,
+                score: 100 - index * 5,
+              ),
+            );
             index++;
           }
           if (suggestions.length >= 10) break;
@@ -474,7 +489,6 @@ class InstantAnswerService {
 
     return null;
   }
-
 
   void close() {
     _httpClient.close();

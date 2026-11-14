@@ -47,7 +47,9 @@ class DuckDuckGoTranslationsEngine extends BaseSearchEngine<TranslationResult> {
     var textToTranslate = query.trim();
 
     // Support "X to Y" syntax (e.g. "hello to es" or "bonjour to english")
-    final match = RegExp(r'^(.*?)\s+to\s+([a-zA-Z]{2,10})$', caseSensitive: false).firstMatch(textToTranslate);
+    final match =
+        RegExp(r'^(.*?)\s+to\s+([a-zA-Z]{2,10})$', caseSensitive: false)
+            .firstMatch(textToTranslate);
     if (match != null) {
       textToTranslate = match.group(1)?.trim() ?? textToTranslate;
       targetLang = match.group(2)?.trim().toLowerCase() ?? 'en';
@@ -77,23 +79,29 @@ class DuckDuckGoTranslationsEngine extends BaseSearchEngine<TranslationResult> {
         final firstMatch = matches.first as Map<String, dynamic>?;
         if (firstMatch != null) {
           final rawSource = firstMatch['source'];
-          detectedLang = (rawSource is String && rawSource.isNotEmpty) ? rawSource : 'auto';
+          detectedLang = (rawSource is String && rawSource.isNotEmpty)
+              ? rawSource
+              : 'auto';
           final rawTarget = firstMatch['target'];
-          targetLang = (rawTarget is String && rawTarget.isNotEmpty) ? rawTarget : targetLang;
+          targetLang = (rawTarget is String && rawTarget.isNotEmpty)
+              ? rawTarget
+              : targetLang;
           final rawSegment = firstMatch['segment'];
-          sourceText = (rawSegment is String && rawSegment.isNotEmpty) ? rawSegment : '';
+          sourceText =
+              (rawSegment is String && rawSegment.isNotEmpty) ? rawSegment : '';
         }
       }
 
-
       if (translatedText.isNotEmpty) {
-        results.add(TranslationResult(
-          detectedLanguage: detectedLang,
-          translatedText: translatedText,
-          sourceText: sourceText.isNotEmpty ? sourceText : 'Query',
-          targetLanguage: targetLang,
-          href: 'https://mymemory.translated.net/',
-        ),);
+        results.add(
+          TranslationResult(
+            detectedLanguage: detectedLang,
+            translatedText: translatedText,
+            sourceText: sourceText.isNotEmpty ? sourceText : 'Query',
+            targetLanguage: targetLang,
+            href: 'https://mymemory.translated.net/',
+          ),
+        );
       }
     } catch (_) {
       // Return empty list on parse error

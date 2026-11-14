@@ -58,7 +58,9 @@ void main() {
         'url': 'U',
       };
       expect(
-          SearchResult.fromJson(imageJson, 'image'), isA<ImageSearchResult>(),);
+        SearchResult.fromJson(imageJson, 'image'),
+        isA<ImageSearchResult>(),
+      );
     });
   });
 }

@@ -35,7 +35,8 @@ class MapsResult extends BaseResult {
   MapsResult({
     required this.title,
     required this.href,
-    required this.address, String? body,
+    required this.address,
+    String? body,
     this.latitude,
     this.longitude,
     this.source,

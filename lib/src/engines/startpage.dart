@@ -111,7 +111,9 @@ class StartPageEngine extends BaseSearchEngine<TextResult> {
       bodyElement ??= item.querySelector('p, .description');
       final body = bodyElement?.text ?? '';
 
-      if (title.isNotEmpty && href.isNotEmpty && !href.contains('startpage.com')) {
+      if (title.isNotEmpty &&
+          href.isNotEmpty &&
+          !href.contains('startpage.com')) {
         results.add(TextResult(title: title, href: href, body: body));
       }
     }

@@ -17,4 +17,3 @@ abstract class PlatformAdapter {
   /// Create platform-appropriate HTTP client.
   http.Client createHttpClient({String? proxy, bool verify = true});
 }
-

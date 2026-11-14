@@ -45,14 +45,15 @@ class WikipediaEngine extends BaseSearchEngine<TextResult> {
     String? timelimit,
     int page = 1,
     Map<String, dynamic>? extra,
-  }) => {
-      'action': 'query',
-      'list': 'search',
-      'srsearch': query,
-      'format': 'json',
-      'srlimit': '10',
-      'sroffset': ((page - 1) * 10).toString(),
-    };
+  }) =>
+      {
+        'action': 'query',
+        'list': 'search',
+        'srsearch': query,
+        'format': 'json',
+        'srlimit': '10',
+        'sroffset': ((page - 1) * 10).toString(),
+      };
 
   @override
   Future<List<TextResult>?> search({
@@ -64,7 +65,8 @@ class WikipediaEngine extends BaseSearchEngine<TextResult> {
     Map<String, dynamic>? extra,
   }) async {
     final parts = region.toLowerCase().split('-');
-    final lang = parts.length > 1 ? parts[1] : (parts.isNotEmpty ? parts[0] : 'en');
+    final lang =
+        parts.length > 1 ? parts[1] : (parts.isNotEmpty ? parts[0] : 'en');
     final validLang = (lang.length == 2 && lang != 'wt') ? lang : 'en';
     final dynamicUrl = 'https://$validLang.wikipedia.org/w/api.php';
 
@@ -141,5 +143,4 @@ class WikipediaEngine extends BaseSearchEngine<TextResult> {
 
     return results;
   }
-
 }

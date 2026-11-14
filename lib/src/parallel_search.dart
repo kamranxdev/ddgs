@@ -21,7 +21,6 @@ enum MergeStrategy {
 
 /// Configuration for parallel search execution.
 class ParallelSearchConfig {
-
   const ParallelSearchConfig({
     this.maxConcurrency = 5,
     this.failFast = false,
@@ -31,6 +30,7 @@ class ParallelSearchConfig {
     this.deduplicate = true,
     this.engineTimeout = const Duration(seconds: 5),
   });
+
   /// Maximum number of concurrent engine requests.
   final int maxConcurrency;
 
@@ -70,13 +70,13 @@ class ParallelSearchConfig {
 
 /// Result from a single engine in parallel search.
 class EngineResult<T extends SearchResult> {
-
   const EngineResult({
     required this.engine,
     required this.results,
     required this.duration,
     this.error,
   });
+
   /// The engine name.
   final String engine;
 
@@ -95,12 +95,12 @@ class EngineResult<T extends SearchResult> {
 
 /// Aggregated results from parallel search.
 class ParallelSearchResult<T extends SearchResult> {
-
   const ParallelSearchResult({
     required this.results,
     required this.engineResults,
     required this.totalDuration,
   });
+
   /// Combined results from all engines.
   final List<T> results;
 
@@ -111,12 +111,10 @@ class ParallelSearchResult<T extends SearchResult> {
   final Duration totalDuration;
 
   /// Number of engines that succeeded.
-  int get successfulEngines =>
-      engineResults.where((e) => e.success).length;
+  int get successfulEngines => engineResults.where((e) => e.success).length;
 
   /// Number of engines that failed.
-  int get failedEngines =>
-      engineResults.where((e) => !e.success).length;
+  int get failedEngines => engineResults.where((e) => !e.success).length;
 
   /// Average response time across successful engines.
   Duration get averageResponseTime {
@@ -136,19 +134,20 @@ class ParallelSearchResult<T extends SearchResult> {
         'totalDuration': totalDuration.inMilliseconds,
         'averageResponseTime': averageResponseTime.inMilliseconds,
         'engineResults': engineResults
-            .map((e) => {
-                  'engine': e.engine,
-                  'resultCount': e.results.length,
-                  'duration': e.duration.inMilliseconds,
-                  'error': e.error,
-                },)
+            .map(
+              (e) => {
+                'engine': e.engine,
+                'resultCount': e.results.length,
+                'duration': e.duration.inMilliseconds,
+                'error': e.error,
+              },
+            )
             .toList(),
       };
 }
 
 /// Utility for merging and deduplicating results.
 class ResultMerger<T extends SearchResult> {
-
   ResultMerger({
     this.strategy = MergeStrategy.interleave,
     this.deduplicate = true,
@@ -259,7 +258,6 @@ class ResultMerger<T extends SearchResult> {
 
 /// Manages concurrent search execution with proper resource handling.
 class ConcurrentSearchManager {
-
   ConcurrentSearchManager({this.maxConcurrency = 5});
   final int maxConcurrency;
   int _activeRequests = 0;

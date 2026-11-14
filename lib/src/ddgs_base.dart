@@ -74,7 +74,8 @@ class DDGS {
           if (keys.contains('bing')) 'bing',
           if (keys.contains('wikipedia')) 'wikipedia',
           if (keys.contains('duckduckgo')) 'duckduckgo',
-          ...keys.where((k) => k != 'bing' && k != 'wikipedia' && k != 'duckduckgo'),
+          ...keys.where(
+              (k) => k != 'bing' && k != 'wikipedia' && k != 'duckduckgo'),
         ];
       }
     } else {
@@ -189,13 +190,15 @@ class DDGS {
     await completer.future;
 
     // Convert results to JSON and strictly enforce maxResults
-    final allResults = resultsAggregator.results.map((r) => r.toJson()).toList();
-    if (maxResults != null && maxResults > 0 && allResults.length > maxResults) {
+    final allResults =
+        resultsAggregator.results.map((r) => r.toJson()).toList();
+    if (maxResults != null &&
+        maxResults > 0 &&
+        allResults.length > maxResults) {
       return allResults.sublist(0, maxResults);
     }
     return allResults;
   }
-
 
   Future<void> _executeEngineSearch(
     BaseSearchEngine engine,
@@ -228,7 +231,6 @@ class DDGS {
       // Search engine request failed or timed out; continue with remaining engines
     }
   }
-
 
   /// Text search.
   ///
@@ -481,7 +483,6 @@ class DDGS {
     return results.map(NewsSearchResult.fromJson).toList();
   }
 
-
   /// Maps search with strongly-typed results.
   Future<List<MapsResult>> mapsTyped(
     String query, {
@@ -636,11 +637,13 @@ class DDGS {
       final maxWorkers =
           min(uniqueProviders.length, (options.maxResults / 10).ceil() + 1);
 
-      controller.updateProgress(SearchProgress(
-        enginesQueried: 0,
-        totalEngines: min(enginesList.length, maxWorkers),
-        resultsFound: 0,
-      ),);
+      controller.updateProgress(
+        SearchProgress(
+          enginesQueried: 0,
+          totalEngines: min(enginesList.length, maxWorkers),
+          resultsFound: 0,
+        ),
+      );
 
       final futures = <Future<void>>[];
       var workersStarted = 0;
@@ -675,12 +678,14 @@ class DDGS {
 
             if (results != null && results.isNotEmpty) {
               // Add results
-              controller.addResults(SearchResultChunk(
-                results: results,
-                engine: engine.name,
-                fetchDuration: stopwatch.elapsed,
-                totalResultsSoFar: resultsFound + results.length,
-              ),);
+              controller.addResults(
+                SearchResultChunk(
+                  results: results,
+                  engine: engine.name,
+                  fetchDuration: stopwatch.elapsed,
+                  totalResultsSoFar: resultsFound + results.length,
+                ),
+              );
 
               resultsFound += results.length;
               seenProviders.add(engine.provider);
@@ -694,13 +699,16 @@ class DDGS {
             }
           } finally {
             if (!controller.isCancelled) {
-              controller.updateProgress(SearchProgress(
-                enginesQueried: completedEngines.length + failedEngines.length,
-                totalEngines: workersStarted,
-                resultsFound: resultsFound,
-                completedEngines: completedEngines,
-                failedEngines: failedEngines,
-              ),);
+              controller.updateProgress(
+                SearchProgress(
+                  enginesQueried:
+                      completedEngines.length + failedEngines.length,
+                  totalEngines: workersStarted,
+                  resultsFound: resultsFound,
+                  completedEngines: completedEngines,
+                  failedEngines: failedEngines,
+                ),
+              );
             }
           }
         })();
@@ -711,14 +719,16 @@ class DDGS {
       await Future.wait(futures);
 
       if (!controller.isCancelled) {
-        controller.complete(SearchProgress(
-          enginesQueried: workersStarted,
-          totalEngines: workersStarted,
-          resultsFound: resultsFound,
-          completedEngines: completedEngines,
-          failedEngines: failedEngines,
-          status: 'Completed',
-        ),);
+        controller.complete(
+          SearchProgress(
+            enginesQueried: workersStarted,
+            totalEngines: workersStarted,
+            resultsFound: resultsFound,
+            completedEngines: completedEngines,
+            failedEngines: failedEngines,
+            status: 'Completed',
+          ),
+        );
       }
     } catch (e) {
       if (!controller.isCancelled) {

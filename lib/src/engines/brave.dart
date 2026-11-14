@@ -33,7 +33,6 @@ class BraveEngine extends BaseSearchEngine<TextResult> {
         'body': '.snippet-description, .description, p',
       };
 
-
   @override
   Map<String, String> buildPayload({
     required String query,

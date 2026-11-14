@@ -64,7 +64,6 @@ void main(List<String> arguments) async {
       ..addFlag('json', help: 'Output as JSON');
   }
 
-
   try {
     final results = parser.parse(arguments);
 

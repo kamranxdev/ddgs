@@ -5,8 +5,8 @@ import 'results.dart';
 
 /// Sealed class representing any search result type.
 sealed class SearchResult {
-
   const SearchResult({this.provider, this.relevanceScore});
+
   /// The search engine/provider that returned this result.
   final String? provider;
 
@@ -17,18 +17,18 @@ sealed class SearchResult {
   Map<String, dynamic> toJson();
 
   /// Create from JSON map based on result type.
-  static SearchResult fromJson(Map<String, dynamic> json, String type) => switch (type) {
-      'text' => TextSearchResult.fromJson(json),
-      'image' => ImageSearchResult.fromJson(json),
-      'video' => VideoSearchResult.fromJson(json),
-      'news' => NewsSearchResult.fromJson(json),
-      _ => TextSearchResult.fromJson(json),
-    };
+  static SearchResult fromJson(Map<String, dynamic> json, String type) =>
+      switch (type) {
+        'text' => TextSearchResult.fromJson(json),
+        'image' => ImageSearchResult.fromJson(json),
+        'video' => VideoSearchResult.fromJson(json),
+        'news' => NewsSearchResult.fromJson(json),
+        _ => TextSearchResult.fromJson(json),
+      };
 }
 
 /// Text search result with full metadata.
 final class TextSearchResult extends SearchResult {
-
   const TextSearchResult({
     required this.title,
     required this.href,
@@ -39,21 +39,24 @@ final class TextSearchResult extends SearchResult {
     super.relevanceScore,
   });
 
-  factory TextSearchResult.fromJson(Map<String, dynamic> json) => TextSearchResult(
-      title: json['title'] as String? ?? '',
-      href: json['href'] as String? ?? json['url'] as String? ?? '',
-      body: json['body'] as String? ?? json['description'] as String? ?? '',
-      favicon: json['favicon'] as String?,
-      provider: json['provider'] as String?,
-      relevanceScore: json['relevanceScore'] as int?,
-    );
+  factory TextSearchResult.fromJson(Map<String, dynamic> json) =>
+      TextSearchResult(
+        title: json['title'] as String? ?? '',
+        href: json['href'] as String? ?? json['url'] as String? ?? '',
+        body: json['body'] as String? ?? json['description'] as String? ?? '',
+        favicon: json['favicon'] as String?,
+        provider: json['provider'] as String?,
+        relevanceScore: json['relevanceScore'] as int?,
+      );
 
-  factory TextSearchResult.fromTextResult(TextResult result, {String? provider}) => TextSearchResult(
-      title: result.title,
-      href: result.href,
-      body: result.body,
-      provider: provider,
-    );
+  factory TextSearchResult.fromTextResult(TextResult result,
+          {String? provider}) =>
+      TextSearchResult(
+        title: result.title,
+        href: result.href,
+        body: result.body,
+        provider: provider,
+      );
   final String title;
   final String href;
   final String body;
@@ -66,7 +69,8 @@ final class TextSearchResult extends SearchResult {
         'href': href,
         'body': body,
         if (favicon != null) 'favicon': favicon,
-        if (publishedDate != null) 'publishedDate': publishedDate?.toIso8601String(),
+        if (publishedDate != null)
+          'publishedDate': publishedDate?.toIso8601String(),
         if (provider != null) 'provider': provider,
         if (relevanceScore != null) 'relevanceScore': relevanceScore,
       };
@@ -76,8 +80,7 @@ final class TextSearchResult extends SearchResult {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TextSearchResult && href == other.href;
+      identical(this, other) || other is TextSearchResult && href == other.href;
 
   @override
   int get hashCode => href.hashCode;
@@ -85,7 +88,6 @@ final class TextSearchResult extends SearchResult {
 
 /// Image search result with dimensions and source info.
 final class ImageSearchResult extends SearchResult {
-
   const ImageSearchResult({
     required this.title,
     required this.imageUrl,
@@ -100,29 +102,32 @@ final class ImageSearchResult extends SearchResult {
     super.relevanceScore,
   });
 
-  factory ImageSearchResult.fromJson(Map<String, dynamic> json) => ImageSearchResult(
-      title: json['title'] as String? ?? '',
-      imageUrl: json['image'] as String? ?? '',
-      thumbnailUrl: json['thumbnail'] as String? ?? '',
-      sourceUrl: json['url'] as String? ?? '',
-      width: int.tryParse(json['width']?.toString() ?? ''),
-      height: int.tryParse(json['height']?.toString() ?? ''),
-      source: json['source'] as String?,
-      format: json['format'] as String?,
-      fileSize: json['fileSize'] as int?,
-      provider: json['provider'] as String?,
-    );
+  factory ImageSearchResult.fromJson(Map<String, dynamic> json) =>
+      ImageSearchResult(
+        title: json['title'] as String? ?? '',
+        imageUrl: json['image'] as String? ?? '',
+        thumbnailUrl: json['thumbnail'] as String? ?? '',
+        sourceUrl: json['url'] as String? ?? '',
+        width: int.tryParse(json['width']?.toString() ?? ''),
+        height: int.tryParse(json['height']?.toString() ?? ''),
+        source: json['source'] as String?,
+        format: json['format'] as String?,
+        fileSize: json['fileSize'] as int?,
+        provider: json['provider'] as String?,
+      );
 
-  factory ImageSearchResult.fromImagesResult(ImagesResult result, {String? provider}) => ImageSearchResult(
-      title: result.title,
-      imageUrl: result.image,
-      thumbnailUrl: result.thumbnail,
-      sourceUrl: result.url,
-      width: int.tryParse(result.width),
-      height: int.tryParse(result.height),
-      source: result.source,
-      provider: provider,
-    );
+  factory ImageSearchResult.fromImagesResult(ImagesResult result,
+          {String? provider}) =>
+      ImageSearchResult(
+        title: result.title,
+        imageUrl: result.image,
+        thumbnailUrl: result.thumbnail,
+        sourceUrl: result.url,
+        width: int.tryParse(result.width),
+        height: int.tryParse(result.height),
+        source: result.source,
+        provider: provider,
+      );
   final String title;
   final String imageUrl;
   final String thumbnailUrl;
@@ -167,7 +172,6 @@ final class ImageSearchResult extends SearchResult {
 
 /// Video search result with duration and embed info.
 final class VideoSearchResult extends SearchResult {
-
   const VideoSearchResult({
     required this.title,
     required this.description,
@@ -183,28 +187,33 @@ final class VideoSearchResult extends SearchResult {
     super.relevanceScore,
   });
 
-  factory VideoSearchResult.fromJson(Map<String, dynamic> json) => VideoSearchResult(
-      title: json['title'] as String? ?? '',
-      description: json['description'] as String? ?? json['content'] as String? ?? '',
-      embedUrl: json['embed_url'] as String? ?? '',
-      embedHtml: json['embed_html'] as String?,
-      thumbnailUrl: json['thumbnail'] as String?,
-      duration: _parseDuration(json['duration'] as String?),
-      publisher: json['publisher'] as String?,
-      uploader: json['uploader'] as String?,
-      provider: json['provider'] as String?,
-    );
+  factory VideoSearchResult.fromJson(Map<String, dynamic> json) =>
+      VideoSearchResult(
+        title: json['title'] as String? ?? '',
+        description:
+            json['description'] as String? ?? json['content'] as String? ?? '',
+        embedUrl: json['embed_url'] as String? ?? '',
+        embedHtml: json['embed_html'] as String?,
+        thumbnailUrl: json['thumbnail'] as String?,
+        duration: _parseDuration(json['duration'] as String?),
+        publisher: json['publisher'] as String?,
+        uploader: json['uploader'] as String?,
+        provider: json['provider'] as String?,
+      );
 
-  factory VideoSearchResult.fromVideosResult(VideosResult result, {String? provider}) => VideoSearchResult(
-      title: result.title,
-      description: result.description.isNotEmpty ? result.description : result.content,
-      embedUrl: result.embedUrl,
-      embedHtml: result.embedHtml,
-      duration: _parseDuration(result.duration),
-      publisher: result.publisher,
-      uploader: result.uploader,
-      provider: provider ?? result.provider,
-    );
+  factory VideoSearchResult.fromVideosResult(VideosResult result,
+          {String? provider}) =>
+      VideoSearchResult(
+        title: result.title,
+        description:
+            result.description.isNotEmpty ? result.description : result.content,
+        embedUrl: result.embedUrl,
+        embedHtml: result.embedHtml,
+        duration: _parseDuration(result.duration),
+        publisher: result.publisher,
+        uploader: result.uploader,
+        provider: provider ?? result.provider,
+      );
   final String title;
   final String description;
   final String embedUrl;
@@ -250,7 +259,8 @@ final class VideoSearchResult extends SearchResult {
         if (thumbnailUrl != null) 'thumbnail': thumbnailUrl,
         if (duration != null) 'duration': formattedDuration,
         if (publisher != null) 'publisher': publisher,
-        if (publishedDate != null) 'publishedDate': publishedDate?.toIso8601String(),
+        if (publishedDate != null)
+          'publishedDate': publishedDate?.toIso8601String(),
         if (viewCount != null) 'viewCount': viewCount,
         if (uploader != null) 'uploader': uploader,
         if (provider != null) 'provider': provider,
@@ -262,7 +272,6 @@ final class VideoSearchResult extends SearchResult {
 
 /// News search result with source and date info.
 final class NewsSearchResult extends SearchResult {
-
   const NewsSearchResult({
     required this.title,
     required this.body,
@@ -296,27 +305,30 @@ final class NewsSearchResult extends SearchResult {
     return null;
   }
 
-  factory NewsSearchResult.fromJson(Map<String, dynamic> json) => NewsSearchResult(
-      title: json['title'] as String? ?? '',
-      body: json['body'] as String? ?? '',
-      url: json['url'] as String? ?? '',
-      imageUrl: json['image'] as String?,
-      source: json['source'] as String?,
-      publishedDate: _parseDate(json['date']),
-      author: json['author'] as String?,
-      category: json['category'] as String?,
-      provider: json['provider'] as String?,
-    );
+  factory NewsSearchResult.fromJson(Map<String, dynamic> json) =>
+      NewsSearchResult(
+        title: json['title'] as String? ?? '',
+        body: json['body'] as String? ?? '',
+        url: json['url'] as String? ?? '',
+        imageUrl: json['image'] as String?,
+        source: json['source'] as String?,
+        publishedDate: _parseDate(json['date']),
+        author: json['author'] as String?,
+        category: json['category'] as String?,
+        provider: json['provider'] as String?,
+      );
 
-  factory NewsSearchResult.fromNewsResult(NewsResult result, {String? provider}) => NewsSearchResult(
-      title: result.title,
-      body: result.body,
-      url: result.url,
-      imageUrl: result.image,
-      source: result.source,
-      publishedDate: _parseDate(result.date),
-      provider: provider,
-    );
+  factory NewsSearchResult.fromNewsResult(NewsResult result,
+          {String? provider}) =>
+      NewsSearchResult(
+        title: result.title,
+        body: result.body,
+        url: result.url,
+        imageUrl: result.image,
+        source: result.source,
+        publishedDate: _parseDate(result.date),
+        provider: provider,
+      );
   final String title;
   final String body;
   final String url;
@@ -343,7 +355,6 @@ final class NewsSearchResult extends SearchResult {
     if (diff.inDays < 7) return '${diff.inDays} days ago';
     return '${(diff.inDays / 7).floor()} weeks ago';
   }
-
 
   @override
   Map<String, dynamic> toJson() => {

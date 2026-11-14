@@ -35,9 +35,9 @@ void main() {
 
       await httpClient.get(Uri.parse('https://example.com'));
 
-      final captured = verify(() =>
-              mockClient.get(any(), headers: captureAny(named: 'headers')),)
-          .captured;
+      final captured = verify(
+        () => mockClient.get(any(), headers: captureAny(named: 'headers')),
+      ).captured;
       final headers = captured.first as Map<String, String>;
       expect(headers, contains('User-Agent'));
       expect(headers['User-Agent'], contains('Mozilla'));
@@ -47,8 +47,10 @@ void main() {
       when(() => mockClient.get(any(), headers: any(named: 'headers')))
           .thenThrow(http.ClientException('Simulated error'));
 
-      expect(() => httpClient.get(Uri.parse('https://example.com')),
-          throwsA(isA<DDGSException>()),);
+      expect(
+        () => httpClient.get(Uri.parse('https://example.com')),
+        throwsA(isA<DDGSException>()),
+      );
     });
 
     test('handles HTTP 429 Rate Limit response without crashing', () async {
@@ -73,8 +75,10 @@ void main() {
       when(() => mockClient.get(any(), headers: any(named: 'headers')))
           .thenThrow(http.ClientException('Connection reset by peer'));
 
-      expect(() => httpClient.get(Uri.parse('https://example.com')),
-          throwsA(isA<DDGSException>()),);
+      expect(
+        () => httpClient.get(Uri.parse('https://example.com')),
+        throwsA(isA<DDGSException>()),
+      );
     });
   });
 }

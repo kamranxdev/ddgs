@@ -135,22 +135,24 @@ class DuckDuckGoVideosEngine extends BaseSearchEngine<VideosResult> {
         final images = item['images'] as Map<String, dynamic>?;
         final statistics = item['statistics'] as Map<String, dynamic>?;
 
-        results.add(VideosResult(
-          title: item['title']?.toString() ?? '',
-          content: item['content']?.toString() ?? '',
-          description: item['description']?.toString() ?? '',
-          duration: item['duration']?.toString() ?? '',
-          embedHtml: item['embed_html']?.toString() ?? '',
-          embedUrl: item['embed_url']?.toString() ?? '',
-          imageToken: item['image_token']?.toString() ?? '',
-          images: images?.map((k, v) => MapEntry(k, v.toString())) ?? {},
-          provider: item['provider']?.toString() ?? '',
-          published: item['published']?.toString() ?? '',
-          publisher: item['publisher']?.toString() ?? '',
-          statistics:
-              statistics?.map((k, v) => MapEntry(k, v.toString())) ?? {},
-          uploader: item['uploader']?.toString() ?? '',
-        ),);
+        results.add(
+          VideosResult(
+            title: item['title']?.toString() ?? '',
+            content: item['content']?.toString() ?? '',
+            description: item['description']?.toString() ?? '',
+            duration: item['duration']?.toString() ?? '',
+            embedHtml: item['embed_html']?.toString() ?? '',
+            embedUrl: item['embed_url']?.toString() ?? '',
+            imageToken: item['image_token']?.toString() ?? '',
+            images: images?.map((k, v) => MapEntry(k, v.toString())) ?? {},
+            provider: item['provider']?.toString() ?? '',
+            published: item['published']?.toString() ?? '',
+            publisher: item['publisher']?.toString() ?? '',
+            statistics:
+                statistics?.map((k, v) => MapEntry(k, v.toString())) ?? {},
+            uploader: item['uploader']?.toString() ?? '',
+          ),
+        );
       }
     } catch (e) {
       // Return empty list on parse error

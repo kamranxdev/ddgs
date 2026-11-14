@@ -89,7 +89,6 @@ final Map<
     'duckduckgo': ({proxy, timeout, verify = true}) =>
         OpenLibraryBooksEngine(proxy: proxy, timeout: timeout, verify: verify),
   },
-
   'maps': {
     'openstreetmap': ({proxy, timeout, verify = true}) =>
         DuckDuckGoMapsEngine(proxy: proxy, timeout: timeout, verify: verify),
@@ -99,10 +98,16 @@ final Map<
   'translations': {
     'mymemory': ({proxy, timeout, verify = true}) =>
         DuckDuckGoTranslationsEngine(
-            proxy: proxy, timeout: timeout, verify: verify,),
+          proxy: proxy,
+          timeout: timeout,
+          verify: verify,
+        ),
     'duckduckgo': ({proxy, timeout, verify = true}) =>
         DuckDuckGoTranslationsEngine(
-            proxy: proxy, timeout: timeout, verify: verify,),
+          proxy: proxy,
+          timeout: timeout,
+          verify: verify,
+        ),
   },
 };
 
@@ -116,4 +121,3 @@ List<String> get supportedCategories => engines.keys.toList();
 /// Check if an engine is available for a category.
 bool isEngineAvailable(String category, String engine) =>
     engines[category]?.containsKey(engine) ?? false;
-

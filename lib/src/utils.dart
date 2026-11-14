@@ -47,11 +47,42 @@ String? extractVqd(String htmlContent, String query) {
     return match.group(1);
   }
 
-  // Try pattern: vqd=...&
-  match = RegExp('vqd=([^&]+)&').firstMatch(htmlContent);
+  // Try pattern: vqd='...'
+  match = RegExp("vqd='([^']+)'").firstMatch(htmlContent);
   if (match != null) {
     return match.group(1);
   }
 
+  // Try pattern: vqd: "..."
+  match = RegExp(r'vqd:\s*"([^"]+)"').firstMatch(htmlContent);
+  if (match != null) {
+    return match.group(1);
+  }
+
+  // Try pattern: vqd=...
+  match = RegExp(r'''vqd=([^&"'\s]+)''').firstMatch(htmlContent);
+  if (match != null) {
+    return match.group(1);
+  }
+
+
   return null;
 }
+
+/// Unwrap DuckDuckGo-wrapped URL (e.g. //duckduckgo.com/l/?uddg=... to target URL).
+String unwrapDuckDuckGoUrl(String rawUrl) {
+  try {
+    var url = rawUrl.trim();
+    if (url.startsWith('//')) {
+      url = 'https:$url';
+    }
+    final uri = Uri.tryParse(url);
+    if (uri != null && uri.queryParameters.containsKey('uddg')) {
+      return uri.queryParameters['uddg']!;
+    }
+    return url;
+  } catch (_) {
+    return rawUrl;
+  }
+}
+

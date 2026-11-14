@@ -127,8 +127,66 @@ class InstantAnswerService {
         );
   final HttpClient _httpClient;
 
-  /// Get instant answer for a query using DuckDuckGo's API.
+  /// Get instant answer for a query.
   Future<InstantAnswer?> getInstantAnswer(String query) async {
+    final calc = _tryCalculation(query);
+    if (calc != null) return calc;
+
+    try {
+      final wikiAnswer = await _getWikipediaInstantAnswer(query);
+      if (wikiAnswer != null && wikiAnswer.hasContent) return wikiAnswer;
+
+      final ddgAnswer =
+          await _getDuckDuckGoAnswer(query).timeout(const Duration(seconds: 2));
+      if (ddgAnswer != null && ddgAnswer.hasContent) return ddgAnswer;
+    } catch (_) {}
+
+    return null;
+  }
+
+  InstantAnswer? _tryCalculation(String query) {
+    final clean = query.trim().replaceAll(' ', '');
+    final match = RegExp(
+      r'^(\d+(?:\.\d+)?)\s*([\+\-\*\/])\s*(\d+(?:\.\d+)?)$',
+    ).firstMatch(clean);
+    if (match != null) {
+      final a = double.tryParse(match.group(1)!);
+      final op = match.group(2)!;
+      final b = double.tryParse(match.group(3)!);
+      if (a != null && b != null) {
+        double result;
+        switch (op) {
+          case '+':
+            result = a + b;
+            break;
+          case '-':
+            result = a - b;
+            break;
+          case '*':
+            result = a * b;
+            break;
+          case '/':
+            if (b == 0) return null;
+            result = a / b;
+            break;
+          default:
+            return null;
+        }
+        final formattedResult = result == result.roundToDouble()
+            ? result.toInt().toString()
+            : result.toString();
+        return InstantAnswer(
+          answer: formattedResult,
+          source: 'Calculator',
+          type: InstantAnswerType.calculation,
+          abstract: '$query = $formattedResult',
+        );
+      }
+    }
+    return null;
+  }
+
+  Future<InstantAnswer?> _getDuckDuckGoAnswer(String query) async {
     try {
       final response = await _httpClient.get(
         Uri.parse('https://api.duckduckgo.com/'),
@@ -145,14 +203,65 @@ class InstantAnswerService {
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       return _parseInstantAnswer(data);
-    } catch (e) {
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<InstantAnswer?> _getWikipediaInstantAnswer(String query) async {
+    try {
+      final uri = Uri.parse('https://en.wikipedia.org/w/api.php');
+      final resp = await _httpClient.get(
+        uri,
+        params: {
+          'action': 'query',
+          'generator': 'search',
+          'gsrsearch': query,
+          'gsrlimit': '1',
+          'prop': 'extracts|pageimages',
+          'exintro': '1',
+          'explaintext': '1',
+          'piprop': 'original',
+          'format': 'json',
+        },
+      ).timeout(const Duration(seconds: 4));
+
+      if (resp.statusCode != 200) return null;
+      final data = jsonDecode(resp.body) as Map<String, dynamic>;
+      final queryMap = data['query'] as Map<String, dynamic>?;
+      final pages = queryMap?['pages'] as Map<String, dynamic>?;
+      if (pages == null || pages.isEmpty) return null;
+
+      final page = pages.values.first as Map<String, dynamic>;
+      final title = page['title'] as String? ?? '';
+      final fullExtract = page['extract'] as String? ?? '';
+      if (title.isEmpty || fullExtract.isEmpty) return null;
+
+      // Extract the first paragraph/lead sentence
+      final paragraphs = fullExtract.split('\n').where((p) => p.trim().isNotEmpty).toList();
+      final extract = paragraphs.isNotEmpty ? paragraphs.first.trim() : fullExtract.trim();
+
+      final original = page['original'] as Map<String, dynamic>?;
+      final thumbnail = original?['source'] as String?;
+      final pageUrl = 'https://en.wikipedia.org/wiki/${Uri.encodeComponent(title.replaceAll(' ', '_'))}';
+
+      return InstantAnswer(
+        answer: extract,
+        source: 'Wikipedia',
+        sourceUrl: pageUrl,
+        type: InstantAnswerType.wikipedia,
+        abstract: extract,
+        imageUrl: thumbnail,
+      );
+    } catch (_) {
       return null;
     }
   }
 
   InstantAnswer? _parseInstantAnswer(Map<String, dynamic> data) {
     final heading = data['Heading'] as String? ?? '';
-    final abstractText = data['AbstractText'] as String? ?? '';
+    final rawAbstract = data['AbstractText'] as String? ?? '';
+    final abstractText = rawAbstract.isNotEmpty ? rawAbstract : (data['Abstract'] as String? ?? '');
     final answer = data['Answer'] as String? ?? '';
     final definition = data['Definition'] as String? ?? '';
     final abstractSource = data['AbstractSource'] as String? ?? '';
@@ -170,7 +279,7 @@ class InstantAnswerService {
       answerText = definition;
       type = InstantAnswerType.definition;
     } else if (abstractText.isNotEmpty) {
-      answerText = heading;
+      answerText = heading.isNotEmpty ? heading : abstractText;
       type = InstantAnswerType.wikipedia;
     }
 
@@ -239,69 +348,133 @@ class InstantAnswerService {
 
   /// Get search suggestions/autocomplete for a query.
   Future<List<SearchSuggestion>> getSuggestions(String query) async {
-    if (query.length < 2) return [];
+    final cleanQuery = query.trim();
+    if (cleanQuery.length < 2) return [];
 
-    try {
-      final response = await _httpClient.get(
-        Uri.parse('https://duckduckgo.com/ac/'),
-        params: {'q': query, 'type': 'list'},
-      );
-
-      if (response.statusCode != 200) return [];
-
-      final data = jsonDecode(response.body);
+    // Helper to parse suggestions from List format
+    List<SearchSuggestion> parseList(dynamic data) {
       final suggestions = <SearchSuggestion>[];
-
       if (data is List) {
-        for (var i = 0; i < data.length && i < 10; i++) {
-          final item = data[i];
+        var index = 0;
+        for (final item in data) {
           if (item is Map<String, dynamic>) {
             final phrase = item['phrase'] as String? ?? '';
             if (phrase.isNotEmpty) {
               suggestions.add(SearchSuggestion(
                 suggestion: phrase,
-                score: 100 - i * 10,
+                score: 100 - index * 5,
               ),);
+              index++;
             }
-          } else if (item is String) {
+          } else if (item is List) {
+            for (final subItem in item) {
+              final str = subItem.toString().trim();
+              if (str.isNotEmpty && !str.startsWith('http')) {
+                suggestions.add(SearchSuggestion(
+                  suggestion: str,
+                  score: 100 - index * 5,
+                ),);
+                index++;
+              }
+            }
+          } else if (item is String && item.toLowerCase() != cleanQuery.toLowerCase() && !item.startsWith('http')) {
             suggestions.add(SearchSuggestion(
               suggestion: item,
-              score: 100 - i * 10,
+              score: 100 - index * 5,
             ),);
+            index++;
           }
+          if (suggestions.length >= 10) break;
         }
       }
-
       return suggestions;
-    } catch (e) {
-      return [];
     }
+
+    // 1. Try Wikipedia OpenSearch API first (reliable, fast open endpoint)
+    try {
+      final wikiResponse = await _httpClient.get(
+        Uri.parse('https://en.wikipedia.org/w/api.php'),
+        params: {
+          'action': 'opensearch',
+          'search': cleanQuery,
+          'limit': '10',
+          'namespace': '0',
+          'format': 'json',
+        },
+      ).timeout(const Duration(seconds: 4));
+
+      if (wikiResponse.statusCode == 200) {
+        final data = jsonDecode(wikiResponse.body);
+        final list = parseList(data);
+        if (list.isNotEmpty) return list;
+      }
+    } catch (_) {}
+
+    // 2. Try DuckDuckGo autocomplete as secondary
+    try {
+      final response = await _httpClient.get(
+        Uri.parse('https://duckduckgo.com/ac/'),
+        params: {'q': cleanQuery},
+      ).timeout(const Duration(seconds: 2));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final list = parseList(data);
+        if (list.isNotEmpty) return list;
+      }
+    } catch (_) {}
+
+    return [];
   }
 
   /// Get spelling corrections for a query.
   Future<String?> getSpellingCorrection(String query) async {
+    if (query.trim().isEmpty) return null;
+
+    // 1. Check Wikipedia suggestion API (fast, authoritative for spelling)
+    try {
+      final wikiResponse = await _httpClient.get(
+        Uri.parse('https://en.wikipedia.org/w/api.php'),
+        params: {
+          'action': 'query',
+          'list': 'search',
+          'srsearch': query,
+          'format': 'json',
+        },
+      ).timeout(const Duration(seconds: 3));
+
+      if (wikiResponse.statusCode == 200) {
+        final wikiData = jsonDecode(wikiResponse.body) as Map<String, dynamic>;
+        final queryData = wikiData['query'] as Map<String, dynamic>?;
+        final searchInfo = queryData?['searchinfo'] as Map<String, dynamic>?;
+        final suggestion = searchInfo?['suggestion'] as String?;
+        if (suggestion != null && suggestion.trim().isNotEmpty) {
+          return suggestion.trim();
+        }
+      }
+    } catch (_) {}
+
+    // 2. Try DuckDuckGo redirect as secondary check
     try {
       final response = await _httpClient.get(
         Uri.parse('https://api.duckduckgo.com/'),
         params: {'q': query, 'format': 'json'},
-      );
+      ).timeout(const Duration(seconds: 2));
 
-      if (response.statusCode != 200) return null;
-
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final redirect = data['Redirect'] as String?;
-      
-      if (redirect != null && redirect.isNotEmpty) {
-        // Extract corrected query from redirect URL
-        final uri = Uri.tryParse(redirect);
-        return uri?.queryParameters['q'];
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final redirect = data['Redirect'] as String?;
+        if (redirect != null && redirect.isNotEmpty) {
+          final uri = Uri.tryParse(redirect);
+          final corrected = uri?.queryParameters['q'];
+          if (corrected != null && corrected.isNotEmpty) return corrected;
+        }
       }
+    } catch (_) {}
 
-      return null;
-    } catch (e) {
-      return null;
-    }
+    return null;
   }
+
 
   void close() {
     _httpClient.close();

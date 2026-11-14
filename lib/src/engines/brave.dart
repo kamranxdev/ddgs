@@ -28,10 +28,11 @@ class BraveEngine extends BaseSearchEngine<TextResult> {
 
   @override
   Map<String, String> get elementsSelector => {
-        'title': 'div.title, div.sitename-container',
+        'title': '.title, .snippet-title, h3, a',
         'href': 'a',
-        'body': 'div.description',
+        'body': '.snippet-description, .description, p',
       };
+
 
   @override
   Map<String, String> buildPayload({

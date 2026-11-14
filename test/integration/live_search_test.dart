@@ -28,5 +28,5 @@ void main() {
       expect(results, isNotEmpty);
       expect(results.first, contains('image'));
     });
-  }, skip: 'Live API tests - remove skip to run manually');
+  }, skip: 'Live API tests - remove skip to run manually',);
 }

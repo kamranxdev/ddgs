@@ -1,3 +1,4 @@
+import 'package:http/http.dart' as http;
 import 'platform_interface.dart';
 
 class PlatformImpl implements PlatformAdapter {
@@ -13,6 +14,11 @@ class PlatformImpl implements PlatformAdapter {
 
   @override
   bool get isWeb => true;
+
+  @override
+  http.Client createHttpClient({String? proxy, bool verify = true}) =>
+      http.Client();
 }
 
 final platform = PlatformImpl();
+

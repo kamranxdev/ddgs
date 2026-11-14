@@ -3,8 +3,9 @@ library;
 
 import '../base_search_engine.dart';
 import '../results.dart';
+import '../utils.dart';
 
-/// DuckDuckGo search engine (stub implementation).
+/// DuckDuckGo search engine.
 class DuckDuckGoEngine extends BaseSearchEngine<TextResult> {
   DuckDuckGoEngine({super.proxy, super.timeout, super.verify});
 
@@ -18,6 +19,9 @@ class DuckDuckGoEngine extends BaseSearchEngine<TextResult> {
   String get provider => 'duckduckgo';
 
   @override
+  double get priority => 2;
+
+  @override
   String get searchUrl => 'https://duckduckgo.com/html/';
 
   @override
@@ -28,8 +32,8 @@ class DuckDuckGoEngine extends BaseSearchEngine<TextResult> {
 
   @override
   Map<String, String> get elementsSelector => {
-        'title': '.result__title',
-        'href': '.result__url',
+        'title': '.result__title, .result__a',
+        'href': '.result__url, .result__snippet, .result__a',
         'body': '.result__snippet',
       };
 
@@ -64,13 +68,20 @@ class DuckDuckGoEngine extends BaseSearchEngine<TextResult> {
     final items = document.querySelectorAll(itemsSelector);
 
     for (final item in items) {
-      final titleElement = item.querySelector(elementsSelector['title']!);
-      final hrefElement = item.querySelector(elementsSelector['href']!);
-      final bodyElement = item.querySelector(elementsSelector['body']!);
+      final titleElement = item.querySelector('.result__title') ??
+          item.querySelector('.result__a');
+      final snippetElement = item.querySelector('.result__snippet');
+      final linkElement = item.querySelector('.result__a') ??
+          item.querySelector('.result__snippet') ??
+          item.querySelector('.result__url');
 
-      final title = titleElement?.text ?? '';
-      final href = hrefElement?.text ?? '';
-      final body = bodyElement?.text ?? '';
+      final title = titleElement?.text.trim() ?? '';
+      var rawHref = linkElement?.attributes['href']?.trim() ?? '';
+      if (rawHref.isEmpty) {
+        rawHref = linkElement?.text.trim() ?? '';
+      }
+      final href = unwrapDuckDuckGoUrl(rawHref);
+      final body = snippetElement?.text.trim() ?? '';
 
       if (title.isNotEmpty || href.isNotEmpty) {
         results.add(TextResult(title: title, href: href, body: body));
@@ -80,3 +91,4 @@ class DuckDuckGoEngine extends BaseSearchEngine<TextResult> {
     return results;
   }
 }
+

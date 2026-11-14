@@ -3,16 +3,20 @@ library;
 
 import '../base_search_engine.dart';
 import 'bing.dart';
+import 'bing_images.dart';
+import 'bing_news.dart';
+import 'bing_videos.dart';
 import 'brave.dart';
 import 'duckduckgo.dart';
 import 'duckduckgo_images.dart';
-import 'duckduckgo_news.dart';
-import 'duckduckgo_videos.dart';
 import 'duckduckgo_maps.dart';
+import 'duckduckgo_news.dart';
 import 'duckduckgo_translations.dart';
+import 'duckduckgo_videos.dart';
 import 'ecosia.dart';
 import 'google.dart';
 import 'mojeek.dart';
+import 'openlibrary.dart';
 import 'qwant.dart';
 import 'startpage.dart';
 import 'wikipedia.dart';
@@ -56,6 +60,8 @@ final Map<
         YandexEngine(proxy: proxy, timeout: timeout, verify: verify),
   },
   'images': {
+    'bing': ({proxy, timeout, verify = true}) =>
+        BingImagesEngine(proxy: proxy, timeout: timeout, verify: verify),
     'duckduckgo': ({proxy, timeout, verify = true}) =>
         DuckDuckGoImagesEngine(proxy: proxy, timeout: timeout, verify: verify),
     'google': ({proxy, timeout, verify = true}) =>
@@ -64,24 +70,39 @@ final Map<
         QwantImagesEngine(proxy: proxy, timeout: timeout, verify: verify),
   },
   'videos': {
+    'bing': ({proxy, timeout, verify = true}) =>
+        BingVideosEngine(proxy: proxy, timeout: timeout, verify: verify),
     'duckduckgo': ({proxy, timeout, verify = true}) =>
         DuckDuckGoVideosEngine(proxy: proxy, timeout: timeout, verify: verify),
   },
   'news': {
+    'bing': ({proxy, timeout, verify = true}) =>
+        BingNewsEngine(proxy: proxy, timeout: timeout, verify: verify),
     'duckduckgo': ({proxy, timeout, verify = true}) =>
         DuckDuckGoNewsEngine(proxy: proxy, timeout: timeout, verify: verify),
     'qwant': ({proxy, timeout, verify = true}) =>
         QwantNewsEngine(proxy: proxy, timeout: timeout, verify: verify),
   },
-  'books': {},
+  'books': {
+    'openlibrary': ({proxy, timeout, verify = true}) =>
+        OpenLibraryBooksEngine(proxy: proxy, timeout: timeout, verify: verify),
+    'duckduckgo': ({proxy, timeout, verify = true}) =>
+        OpenLibraryBooksEngine(proxy: proxy, timeout: timeout, verify: verify),
+  },
+
   'maps': {
+    'openstreetmap': ({proxy, timeout, verify = true}) =>
+        DuckDuckGoMapsEngine(proxy: proxy, timeout: timeout, verify: verify),
     'duckduckgo': ({proxy, timeout, verify = true}) =>
         DuckDuckGoMapsEngine(proxy: proxy, timeout: timeout, verify: verify),
   },
   'translations': {
+    'mymemory': ({proxy, timeout, verify = true}) =>
+        DuckDuckGoTranslationsEngine(
+            proxy: proxy, timeout: timeout, verify: verify,),
     'duckduckgo': ({proxy, timeout, verify = true}) =>
         DuckDuckGoTranslationsEngine(
-            proxy: proxy, timeout: timeout, verify: verify),
+            proxy: proxy, timeout: timeout, verify: verify,),
   },
 };
 
@@ -95,3 +116,4 @@ List<String> get supportedCategories => engines.keys.toList();
 /// Check if an engine is available for a category.
 bool isEngineAvailable(String category, String engine) =>
     engines[category]?.containsKey(engine) ?? false;
+

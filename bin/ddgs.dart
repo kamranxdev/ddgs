@@ -7,10 +7,12 @@ import 'dart:io';
 import 'package:args/args.dart';
 import 'package:ddgs/ddgs.dart';
 
-const String version = '0.3.2';
+const String version = '0.3.3';
 
 void main(List<String> arguments) async {
   final parser = ArgParser()
+    ..addCommand('text')
+    ..addCommand('images')
     ..addCommand('videos')
     ..addCommand('news')
     ..addCommand('books')
@@ -54,23 +56,14 @@ void main(List<String> arguments) async {
       ..addOption(
         'backend',
         abbr: 'b',
-        help: 'Search backend to use (recommended: duckduckgo)',
-        defaultsTo: 'duckduckgo',
-        allowed: [
-          'auto',
-          'bing',
-          'brave',
-          'duckduckgo',
-          'mojeek',
-          'yahoo',
-          'yandex',
-          'wikipedia',
-        ],
+        help: 'Search backend to use (auto, duckduckgo, bing, google, etc.)',
+        defaultsTo: 'auto',
       )
       ..addOption('proxy', help: 'Proxy URL')
       ..addOption('output', abbr: 'o', help: 'Output file (json or csv)')
       ..addFlag('json', help: 'Output as JSON');
   }
+
 
   try {
     final results = parser.parse(arguments);
@@ -87,6 +80,7 @@ void main(List<String> arguments) async {
 
     final command = results.command!;
     await executeCommand(command);
+    exit(0);
   } on FormatException catch (e) {
     stderr.writeln('Error: ${e.message}');
     printUsage(parser);

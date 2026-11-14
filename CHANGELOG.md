@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.3] - 2026-11-14
+
+### Fixed
+- **CLI Crash**: Restored missing `text` and `images` commands in `bin/ddgs.dart`, resolving null check operator crash on `--help` and CLI executions.
+- **Engine Cache Collision**: Fixed critical closure `runtimeType` cache bug in `_getEngines` by keying `_enginesCache` on category and engine name.
+- **Strict `maxResults` Enforcement**: Fixed `_search` to strictly honor `maxResults` rather than returning full un-sliced lists.
+- **DuckDuckGo Redirect Unwrapping**: Extracted and unwrapped real destination URLs from DuckDuckGo's `uddg` parameter rather than displaying visual domain text.
+- **News Timestamp Parsing**: Handled numeric Unix epoch timestamps in `NewsSearchResult`, fixing future date (year 179460) and negative relative time calculations.
+- **Autocomplete & Suggestions**: Supported both list-of-maps and nested query/list response formats from DuckDuckGo.
+- **Spelling Corrections**: Integrated Wikipedia suggestion fallback when DuckDuckGo redirect data is unavailable.
+- **Example Code Compilation**: Added convenience parameter overrides (`region`, `safesearch`, `timelimit`, `maxResults`, `page`, `backend`) to `textTyped`, `imagesTyped`, `videosTyped`, and `newsTyped`.
+
+### Added
+- **Real Dynamic Image Search (`BingImagesEngine`)**: Extracts high-resolution media URLs, thumbnails, and source page links from Bing without API keys.
+- **Real Books Search (`OpenLibraryBooksEngine`)**: Implemented dynamic book search via OpenLibrary Search API (title, authors, publish year, and URLs).
+- **Real Maps & Geocoding (`DuckDuckGoMapsEngine` / OpenStreetMap)**: Replaced dummy static placeholders with real coordinates, addresses, and OpenStreetMap links via Nominatim.
+- **Real Language Translation (`DuckDuckGoTranslationsEngine` / MyMemory)**: Replaced fake static strings with real dynamic translation results and language detection.
+- **Session Cookie Persistence & Proxying**: Added automatic cookie management and VM-level proxy/SSL verification support in `HttpClient`.
+
 ## [0.3.2] - 2026-01-24
 
 ### Changed

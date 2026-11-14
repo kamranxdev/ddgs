@@ -1,40 +1,42 @@
-/// DuckDuckGo Maps search engine implementation.
+/// Real OpenStreetMap Nominatim maps and places search implementation.
 library;
 
 import '../base_search_engine.dart';
 import '../results.dart';
+import '../utils.dart';
 
-/// DuckDuckGo Maps search engine.
-///
-/// Note: This is an experimental implementation.
+/// Nominatim/OpenStreetMap Maps and Places search engine.
 class DuckDuckGoMapsEngine extends BaseSearchEngine<MapsResult> {
   DuckDuckGoMapsEngine({super.proxy, super.timeout, super.verify});
 
   @override
-  String get name => 'duckduckgo_maps';
+  String get name => 'maps';
 
   @override
   String get category => 'maps';
 
   @override
-  String get provider => 'duckduckgo';
+  String get provider => 'openstreetmap';
 
   @override
-  String get searchUrl => 'https://duckduckgo.com/html/';
+  double get priority => 1.5;
+
+  @override
+  String get searchUrl => 'https://nominatim.openstreetmap.org/search';
 
   @override
   String get searchMethod => 'GET';
 
   @override
-  String get itemsSelector => '.result';
+  Map<String, String> get searchHeaders => {
+        'User-Agent': 'DDGS-Dart/0.3.3 (https://github.com/kamranxdev/ddgs)',
+      };
 
   @override
-  Map<String, String> get elementsSelector => {
-        'title': '.result__title',
-        'href': '.result__url',
-        'snippet': '.result__snippet',
-        'address': '.result__address', // Hypothetical selector
-      };
+  String get itemsSelector => '';
+
+  @override
+  Map<String, String> get elementsSelector => {};
 
   @override
   Map<String, String> buildPayload({
@@ -44,45 +46,51 @@ class DuckDuckGoMapsEngine extends BaseSearchEngine<MapsResult> {
     String? timelimit,
     int page = 1,
     Map<String, dynamic>? extra,
-  }) {
-    final safesearchMap = {'on': '1', 'moderate': '0', 'off': '-1'};
-
-    return {
+  }) => {
       'q': query,
-      'kl': region,
-      'p': safesearchMap[safesearch.toLowerCase()] ?? '0',
-      'ia': 'maps', // Hint for maps
-      'iaxm': 'maps', // Another possibilities
+      'format': 'json',
+      'addressdetails': '1',
+      'limit': '15',
     };
-  }
 
   @override
   List<MapsResult> extractResults(String htmlText) {
     final results = <MapsResult>[];
-    final document = extractTree(htmlText);
-    final items = document.querySelectorAll(itemsSelector);
 
-    for (final item in items) {
-      final titleElement = item.querySelector(elementsSelector['title']!);
-      final hrefElement = item.querySelector(elementsSelector['href']!);
-      final snippetElement = item.querySelector(elementsSelector['snippet']!);
+    try {
+      final items = jsonDecode(htmlText);
+      if (items is! List) return results;
 
-      final title = titleElement?.text.trim() ?? '';
-      final href = hrefElement?.attributes['href']?.trim() ?? '';
-      final snippet = snippetElement?.text.trim() ?? '';
+      for (final item in items) {
+        if (item is! Map<String, dynamic>) continue;
 
-      // Basic heuristic to identify identifying map/location results
-      // In a real implementation, we'd look for specific map data attributes
-      if (title.isNotEmpty) {
-        // Fallback: use snippet as address/description if we can't parse it
-        results.add(MapsResult(
-          title: title,
-          href: href,
-          address: snippet, // Using snippet as address for now
-          description: snippet,
-          source: 'DuckDuckGo',
-        ));
+        final name = item['name']?.toString() ?? '';
+        final displayName = item['display_name']?.toString() ?? '';
+        final lat = double.tryParse(item['lat']?.toString() ?? '');
+        final lon = double.tryParse(item['lon']?.toString() ?? '');
+        final osmType = item['osm_type']?.toString() ?? '';
+        final osmId = item['osm_id']?.toString() ?? '';
+        final url = osmType.isNotEmpty && osmId.isNotEmpty
+            ? 'https://www.openstreetmap.org/$osmType/$osmId'
+            : '';
+        final placeType = item['type']?.toString() ?? item['class']?.toString() ?? '';
+
+        final title = name.isNotEmpty ? name : displayName.split(',').first.trim();
+
+        if (title.isNotEmpty || displayName.isNotEmpty) {
+          results.add(MapsResult(
+            title: title,
+            href: url,
+            address: displayName,
+            latitude: lat,
+            longitude: lon,
+            description: placeType,
+            source: 'OpenStreetMap',
+          ),);
+        }
       }
+    } catch (_) {
+      // Return empty list on parse error
     }
 
     return results;

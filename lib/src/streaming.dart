@@ -207,6 +207,13 @@ class RateLimiter {
     }
   }
 
+  /// Wait for a slot and immediately record the request.
+  Future<void> acquire([String engine = 'default']) async {
+    await waitForSlot(engine);
+    recordRequest(engine);
+  }
+
+
   /// Get time until next available slot.
   Duration? timeUntilNextSlot(String engine) {
     _cleanupOldRequests(engine);

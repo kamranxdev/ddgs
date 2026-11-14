@@ -10,7 +10,7 @@ void main() {
   group('Platform Compatibility', () {
     test('library initializes on supported VM platforms', () {
       print(
-          'Running on: ${Platform.operatingSystem} (${Platform.operatingSystemVersion})');
+          'Running on: ${Platform.operatingSystem} (${Platform.operatingSystemVersion})',);
 
       final ddgs = DDGS();
       expect(ddgs, isNotNull);

@@ -31,7 +31,7 @@ void main() {
     });
 
     test('toJson returns correct map', () {
-      final result = TextSearchResult(
+      const result = TextSearchResult(
         title: 'Title',
         href: 'https://example.com',
         body: 'Body text',
@@ -55,10 +55,10 @@ void main() {
         'title': 'T',
         'image': 'I',
         'thumbnail': 'Th',
-        'url': 'U'
+        'url': 'U',
       };
       expect(
-          SearchResult.fromJson(imageJson, 'image'), isA<ImageSearchResult>());
+          SearchResult.fromJson(imageJson, 'image'), isA<ImageSearchResult>(),);
     });
   });
 }

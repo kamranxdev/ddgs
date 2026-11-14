@@ -276,13 +276,33 @@ final class NewsSearchResult extends SearchResult {
     super.relevanceScore,
   });
 
+  static DateTime? _parseDate(dynamic date) {
+    if (date == null) return null;
+    if (date is int) {
+      return DateTime.fromMillisecondsSinceEpoch(
+        date < 10000000000 ? date * 1000 : date,
+      );
+    }
+    if (date is String) {
+      final trimmed = date.trim();
+      final asInt = int.tryParse(trimmed);
+      if (asInt != null) {
+        return DateTime.fromMillisecondsSinceEpoch(
+          asInt < 10000000000 ? asInt * 1000 : asInt,
+        );
+      }
+      return DateTime.tryParse(trimmed);
+    }
+    return null;
+  }
+
   factory NewsSearchResult.fromJson(Map<String, dynamic> json) => NewsSearchResult(
       title: json['title'] as String? ?? '',
       body: json['body'] as String? ?? '',
       url: json['url'] as String? ?? '',
       imageUrl: json['image'] as String?,
       source: json['source'] as String?,
-      publishedDate: DateTime.tryParse(json['date'] as String? ?? ''),
+      publishedDate: _parseDate(json['date']),
       author: json['author'] as String?,
       category: json['category'] as String?,
       provider: json['provider'] as String?,
@@ -294,7 +314,7 @@ final class NewsSearchResult extends SearchResult {
       url: result.url,
       imageUrl: result.image,
       source: result.source,
-      publishedDate: DateTime.tryParse(result.date),
+      publishedDate: _parseDate(result.date),
       provider: provider,
     );
   final String title;
@@ -309,18 +329,21 @@ final class NewsSearchResult extends SearchResult {
   /// Check if the news is recent (within last 24 hours).
   bool get isRecent {
     if (publishedDate == null) return false;
-    return DateTime.now().difference(publishedDate!).inHours < 24;
+    final diff = DateTime.now().difference(publishedDate!);
+    return !diff.isNegative && diff.inHours < 24;
   }
 
   /// Get relative time string (e.g., "2 hours ago").
   String get relativeTime {
     if (publishedDate == null) return '';
     final diff = DateTime.now().difference(publishedDate!);
+    if (diff.isNegative) return 'Just now';
     if (diff.inMinutes < 60) return '${diff.inMinutes} minutes ago';
     if (diff.inHours < 24) return '${diff.inHours} hours ago';
     if (diff.inDays < 7) return '${diff.inDays} days ago';
     return '${(diff.inDays / 7).floor()} weeks ago';
   }
+
 
   @override
   Map<String, dynamic> toJson() => {

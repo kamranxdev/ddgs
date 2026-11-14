@@ -1,3 +1,5 @@
+import 'package:http/http.dart' as http;
+
 /// Interface for platform-specific operations.
 abstract class PlatformAdapter {
   /// Get environment variable.
@@ -11,4 +13,8 @@ abstract class PlatformAdapter {
 
   /// Check if running on web.
   bool get isWeb;
+
+  /// Create platform-appropriate HTTP client.
+  http.Client createHttpClient({String? proxy, bool verify = true});
 }
+

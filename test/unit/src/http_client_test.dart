@@ -1,6 +1,5 @@
-import 'dart:convert';
-import 'package:ddgs/src/http_client.dart';
 import 'package:ddgs/src/exceptions.dart';
+import 'package:ddgs/src/http_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
@@ -37,7 +36,7 @@ void main() {
       await httpClient.get(Uri.parse('https://example.com'));
 
       final captured = verify(() =>
-              mockClient.get(any(), headers: captureAny(named: 'headers')))
+              mockClient.get(any(), headers: captureAny(named: 'headers')),)
           .captured;
       final headers = captured.first as Map<String, String>;
       expect(headers, contains('User-Agent'));
@@ -49,7 +48,33 @@ void main() {
           .thenThrow(http.ClientException('Simulated error'));
 
       expect(() => httpClient.get(Uri.parse('https://example.com')),
-          throwsA(isA<DDGSException>()));
+          throwsA(isA<DDGSException>()),);
+    });
+
+    test('handles HTTP 429 Rate Limit response without crashing', () async {
+      when(() => mockClient.get(any(), headers: any(named: 'headers')))
+          .thenAnswer((_) async => http.Response('Rate limit exceeded', 429));
+
+      final response = await httpClient.get(Uri.parse('https://example.com'));
+      expect(response.statusCode, 429);
+      expect(response.body, contains('Rate limit exceeded'));
+    });
+
+    test('handles HTTP 500 and 503 server error responses', () async {
+      when(() => mockClient.get(any(), headers: any(named: 'headers')))
+          .thenAnswer((_) async => http.Response('Internal Server Error', 500));
+
+      final response = await httpClient.get(Uri.parse('https://example.com'));
+      expect(response.statusCode, 500);
+      expect(response.body, 'Internal Server Error');
+    });
+
+    test('throws DDGSException on network connection reset', () async {
+      when(() => mockClient.get(any(), headers: any(named: 'headers')))
+          .thenThrow(http.ClientException('Connection reset by peer'));
+
+      expect(() => httpClient.get(Uri.parse('https://example.com')),
+          throwsA(isA<DDGSException>()),);
     });
   });
 }

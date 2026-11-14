@@ -2,8 +2,11 @@
 library;
 
 import 'dart:async' as async;
+
 import 'package:http/http.dart' as http;
+
 import 'exceptions.dart';
+import 'platform/platform.dart';
 
 /// HTTP response wrapper.
 class HttpResponse {
@@ -11,13 +14,15 @@ class HttpResponse {
     required this.statusCode,
     required this.body,
     required this.bodyBytes,
+    this.headers = const {},
   });
   final int statusCode;
   final String body;
   final List<int> bodyBytes;
+  final Map<String, String> headers;
 }
 
-/// HTTP client with proxy support.
+/// HTTP client with proxy and session cookie support.
 class HttpClient {
   HttpClient({
     this.proxy,
@@ -25,12 +30,33 @@ class HttpClient {
     this.verify = true,
     http.Client? client,
   }) : timeout = timeout ?? const Duration(seconds: 10) {
-    _client = client ?? http.Client();
+    _client = client ?? platform.createHttpClient(proxy: proxy, verify: verify);
   }
   final String? proxy;
   final Duration timeout;
   final bool verify;
   late final http.Client _client;
+  final Map<String, String> _cookies = {};
+
+  void _updateCookies(Map<String, String> headers) {
+    for (final entry in headers.entries) {
+      if (entry.key.toLowerCase() == 'set-cookie') {
+        final rawCookie = entry.value;
+        final parts = rawCookie.split(';');
+        if (parts.isNotEmpty) {
+          final nv = parts[0].split('=');
+          if (nv.length >= 2) {
+            _cookies[nv[0].trim()] = nv.sublist(1).join('=').trim();
+          }
+        }
+      }
+    }
+  }
+
+  String? _cookieHeader() {
+    if (_cookies.isEmpty) return null;
+    return _cookies.entries.map((e) => '${e.key}=${e.value}').join('; ');
+  }
 
   /// Make an HTTP request.
   Future<HttpResponse> request(
@@ -51,13 +77,17 @@ class HttpClient {
         );
       }
 
-      http.Response response;
       final requestHeaders = {
         'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        if (headers != null && headers.containsKey('Cookie'))
+          'Cookie': headers['Cookie']!
+        else if (_cookieHeader() != null)
+          'Cookie': _cookieHeader()!,
         ...?headers,
       };
 
+      http.Response response;
       switch (method.toUpperCase()) {
         case 'GET':
           response =
@@ -72,10 +102,13 @@ class HttpClient {
           throw DDGSException('Unsupported HTTP method: $method');
       }
 
+      _updateCookies(response.headers);
+
       return HttpResponse(
         statusCode: response.statusCode,
         body: response.body,
         bodyBytes: response.bodyBytes,
+        headers: response.headers,
       );
     } on http.ClientException catch (e) {
       // Includes SocketException wrappers often
@@ -111,3 +144,4 @@ class HttpClient {
     _client.close();
   }
 }
+

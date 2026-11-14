@@ -61,9 +61,8 @@ run_all_tests() {
 }
 
 # Main loop
-while true; do
-    show_menu
-    
+run_choice() {
+    local choice="$1"
     case $choice in
         1)
             run_unit_tests
@@ -90,4 +89,17 @@ while true; do
             echo -e "\n${YELLOW}Invalid choice.${NC}\n"
             ;;
     esac
+}
+
+if [ -n "$1" ]; then
+    run_choice "$1"
+    exit 0
+fi
+
+while true; do
+    show_menu
+    if [ -z "$choice" ]; then
+        exit 0
+    fi
+    run_choice "$choice"
 done

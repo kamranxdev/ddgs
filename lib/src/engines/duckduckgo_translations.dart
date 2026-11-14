@@ -1,39 +1,37 @@
-/// DuckDuckGo Translations search engine implementation.
+/// Real Translation engine implementation using MyMemory API.
 library;
 
 import '../base_search_engine.dart';
 import '../results.dart';
+import '../utils.dart';
 
-/// DuckDuckGo Translations search engine.
-///
-/// Note: This is an experimental implementation.
+/// Translation search engine powered by real language translation endpoints.
 class DuckDuckGoTranslationsEngine extends BaseSearchEngine<TranslationResult> {
   DuckDuckGoTranslationsEngine({super.proxy, super.timeout, super.verify});
 
   @override
-  String get name => 'duckduckgo_translations';
+  String get name => 'translations';
 
   @override
   String get category => 'translations';
 
   @override
-  String get provider => 'duckduckgo';
+  String get provider => 'mymemory';
 
   @override
-  String get searchUrl => 'https://duckduckgo.com/html/';
+  double get priority => 1.5;
+
+  @override
+  String get searchUrl => 'https://api.mymemory.translated.net/get';
 
   @override
   String get searchMethod => 'GET';
 
   @override
-  String get itemsSelector => '.result';
+  String get itemsSelector => '';
 
   @override
-  Map<String, String> get elementsSelector => {
-        'title': '.result__title',
-        'href': '.result__url',
-        'snippet': '.result__snippet',
-      };
+  Map<String, String> get elementsSelector => {};
 
   @override
   Map<String, String> buildPayload({
@@ -44,45 +42,61 @@ class DuckDuckGoTranslationsEngine extends BaseSearchEngine<TranslationResult> {
     int page = 1,
     Map<String, dynamic>? extra,
   }) {
-    // For translation, we often want to append "translation" or "translate" to query
-    // if it's not present, or rely on 'ia=web' which might trigger instant answers.
-    // However, since we are scraping HTML, we might just look for standard results
-    // that look like translations.
+    const sourceLang = 'autodetect';
+    var targetLang = 'en';
+    var textToTranslate = query.trim();
+
+    // Support "X to Y" syntax (e.g. "hello to es" or "bonjour to english")
+    final match = RegExp(r'^(.*?)\s+to\s+([a-zA-Z]{2,10})$', caseSensitive: false).firstMatch(textToTranslate);
+    if (match != null) {
+      textToTranslate = match.group(1)?.trim() ?? textToTranslate;
+      targetLang = match.group(2)?.trim().toLowerCase() ?? 'en';
+    }
 
     return {
-      'q': 'translate $query', // Force translation intent
-      'kl': region,
+      'q': textToTranslate,
+      'langpair': '$sourceLang|$targetLang',
     };
   }
 
   @override
   List<TranslationResult> extractResults(String htmlText) {
     final results = <TranslationResult>[];
-    final document = extractTree(htmlText);
-    final items = document.querySelectorAll(itemsSelector);
 
-    for (final item in items) {
-      final titleElement = item.querySelector(elementsSelector['title']!);
-      final snippetElement = item.querySelector(elementsSelector['snippet']!);
-      final hrefElement = item.querySelector(elementsSelector['href']!);
+    try {
+      final data = jsonDecode(htmlText) as Map<String, dynamic>;
+      final responseData = data['responseData'] as Map<String, dynamic>?;
+      final translatedText = responseData?['translatedText'] as String? ?? '';
+      final matches = data['matches'] as List<dynamic>? ?? [];
 
-      final title = titleElement?.text.trim() ?? '';
-      final snippet = snippetElement?.text.trim() ?? '';
-      final href = hrefElement?.attributes['href']?.trim() ?? '';
+      var detectedLang = 'auto';
+      var targetLang = 'en';
+      var sourceText = '';
 
-      if (title.isNotEmpty &&
-          (snippet.isNotEmpty ||
-              href.contains('translate') ||
-              href.contains('dictionary'))) {
-        results.add(TranslationResult(
-          sourceText:
-              'Query', // Placeholder as we can't easily extract the exact source from generic HTML
-          translatedText: snippet.isNotEmpty ? snippet : title,
-          detectedLanguage: 'auto',
-          targetLanguage: 'en', // Default assumption
-          href: href,
-        ));
+      if (matches.isNotEmpty) {
+        final firstMatch = matches.first as Map<String, dynamic>?;
+        if (firstMatch != null) {
+          final rawSource = firstMatch['source'];
+          detectedLang = (rawSource is String && rawSource.isNotEmpty) ? rawSource : 'auto';
+          final rawTarget = firstMatch['target'];
+          targetLang = (rawTarget is String && rawTarget.isNotEmpty) ? rawTarget : targetLang;
+          final rawSegment = firstMatch['segment'];
+          sourceText = (rawSegment is String && rawSegment.isNotEmpty) ? rawSegment : '';
+        }
       }
+
+
+      if (translatedText.isNotEmpty) {
+        results.add(TranslationResult(
+          detectedLanguage: detectedLang,
+          translatedText: translatedText,
+          sourceText: sourceText.isNotEmpty ? sourceText : 'Query',
+          targetLanguage: targetLang,
+          href: 'https://mymemory.translated.net/',
+        ),);
+      }
+    } catch (_) {
+      // Return empty list on parse error
     }
 
     return results;

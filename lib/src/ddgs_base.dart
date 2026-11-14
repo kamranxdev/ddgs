@@ -35,14 +35,14 @@ class DDGS {
     int maxRequestsPerSecond = 10,
   })  : _proxy = expandProxyTbAlias(proxy) ??
             platform.getEnvironmentVariable('DDGS_PROXY'),
-        _timeout = timeout ?? const Duration(seconds: 5),
+        _timeout = timeout ?? const Duration(seconds: 10),
         _verify = verify,
         _cache = cacheConfig.enabled ? ResultCache(cacheConfig) : null,
         _rateLimiter = RateLimiter(maxRequestsPerSecond: maxRequestsPerSecond);
   final String? _proxy;
   final Duration _timeout;
   final bool _verify;
-  final Map<Type, BaseSearchEngine> _enginesCache = {};
+  final Map<String, BaseSearchEngine> _enginesCache = {};
   final ResultCache? _cache;
   final RateLimiter _rateLimiter;
   InstantAnswerService? _instantAnswerService;
@@ -70,8 +70,12 @@ class DDGS {
     if (backendList.contains('auto') || backendList.contains('all')) {
       keys = engineKeys;
       if (category == 'text') {
-        // Ensure Wikipedia is always included and in first position
-        keys = ['wikipedia', ...keys.where((k) => k != 'wikipedia')];
+        keys = [
+          if (keys.contains('bing')) 'bing',
+          if (keys.contains('wikipedia')) 'wikipedia',
+          if (keys.contains('duckduckgo')) 'duckduckgo',
+          ...keys.where((k) => k != 'bing' && k != 'wikipedia' && k != 'duckduckgo'),
+        ];
       }
     } else {
       keys = backendList;
@@ -83,26 +87,23 @@ class DDGS {
         final engineClass = engines[category]?[key];
         if (engineClass == null) continue;
 
+        final cacheKey = '$category:$key';
         // Use cached instance if available
-        if (_enginesCache.containsKey(engineClass.runtimeType)) {
-          instances.add(_enginesCache[engineClass.runtimeType]!);
+        if (_enginesCache.containsKey(cacheKey)) {
+          instances.add(_enginesCache[cacheKey]!);
         } else {
           final instance = engineClass(
             proxy: _proxy,
             timeout: _timeout,
             verify: _verify,
           );
-          _enginesCache[engineClass.runtimeType] = instance;
+          _enginesCache[cacheKey] = instance;
           instances.add(instance);
         }
       }
 
-      // Sort by priority
-      instances.sort((a, b) {
-        final priorityCompare = b.priority.compareTo(a.priority);
-        if (priorityCompare != 0) return priorityCompare;
-        return Random().nextBool() ? 1 : -1;
-      });
+      // Sort by priority stably
+      instances.sort((a, b) => b.priority.compareTo(a.priority));
 
       return instances;
     } catch (e) {
@@ -128,7 +129,6 @@ class DDGS {
     }
 
     final enginesList = _getEngines(category, backend);
-    final uniqueProviders = enginesList.map((e) => e.provider).toSet();
     final seenProviders = <String>{};
 
     // Create results aggregator based on category
@@ -145,47 +145,57 @@ class DDGS {
     }
 
     final resultsAggregator = ResultsAggregator<BaseResult>(uniqueFields);
-    final maxWorkers = maxResults != null
-        ? min(uniqueProviders.length, (maxResults / 10).ceil() + 1)
-        : uniqueProviders.length;
-
-    final futures = <Future<void>>[];
-    var workersStarted = 0;
-
+    final selectedEngines = <BaseSearchEngine>[];
     for (final engine in enginesList) {
-      if (seenProviders.contains(engine.provider)) {
-        continue;
-      }
-
-      final future = _executeEngineSearch(
-        engine,
-        query,
-        region,
-        safesearch,
-        timelimit,
-        page,
-        maxResults,
-        extra,
-        resultsAggregator,
-        seenProviders,
-      );
-      futures.add(future);
-      workersStarted++;
-
-      if (workersStarted >= maxWorkers) {
-        await Future.wait(futures);
-        futures.clear();
+      if (!seenProviders.contains(engine.provider)) {
+        selectedEngines.add(engine);
+        seenProviders.add(engine.provider);
+        if (selectedEngines.length >= 5) break;
       }
     }
 
-    // Wait for remaining futures
-    if (futures.isNotEmpty) {
-      await Future.wait(futures);
+    final completer = Completer<void>();
+    var pending = selectedEngines.length;
+
+    if (selectedEngines.isEmpty) {
+      completer.complete();
+    } else {
+      for (final engine in selectedEngines) {
+        unawaited(
+          _executeEngineSearch(
+            engine,
+            query,
+            region,
+            safesearch,
+            timelimit,
+            page,
+            maxResults,
+            extra,
+            resultsAggregator,
+          ).whenComplete(() {
+            pending--;
+            if (maxResults != null &&
+                maxResults > 0 &&
+                resultsAggregator.results.length >= maxResults) {
+              if (!completer.isCompleted) completer.complete();
+            } else if (pending <= 0) {
+              if (!completer.isCompleted) completer.complete();
+            }
+          }),
+        );
+      }
     }
 
-    // Convert results to JSON
-    return resultsAggregator.results.map((r) => r.toJson()).toList();
+    await completer.future;
+
+    // Convert results to JSON and strictly enforce maxResults
+    final allResults = resultsAggregator.results.map((r) => r.toJson()).toList();
+    if (maxResults != null && maxResults > 0 && allResults.length > maxResults) {
+      return allResults.sublist(0, maxResults);
+    }
+    return allResults;
   }
+
 
   Future<void> _executeEngineSearch(
     BaseSearchEngine engine,
@@ -197,9 +207,9 @@ class DDGS {
     int? maxResults,
     Map<String, dynamic>? extra,
     ResultsAggregator resultsAggregator,
-    Set<String> seenProviders,
   ) async {
     try {
+      await _rateLimiter.acquire(engine.name);
       final results = await engine
           .search(
             query: query,
@@ -213,13 +223,12 @@ class DDGS {
 
       if (results != null && results.isNotEmpty) {
         resultsAggregator.addAll(results);
-        seenProviders.add(engine.provider);
       }
-    } catch (e) {
-      // Log error but continue with other engines
-      print('Error in engine ${engine.name}: $e');
+    } catch (_) {
+      // Search engine request failed or timed out; continue with remaining engines
     }
   }
+
 
   /// Text search.
   ///
@@ -384,15 +393,21 @@ class DDGS {
   Future<List<TextSearchResult>> textTyped(
     String query, {
     SearchOptions options = const SearchOptions(),
+    String? region,
+    String? safesearch,
+    String? timelimit,
+    int? maxResults,
+    int? page,
+    String? backend,
   }) async {
     final results = await text(
       query,
-      region: options.region.code,
-      safesearch: options.safeSearch.code,
-      timelimit: options.timeLimit.code,
-      maxResults: options.maxResults,
-      page: options.page,
-      backend: options.backend,
+      region: region ?? options.region.code,
+      safesearch: safesearch ?? options.safeSearch.code,
+      timelimit: timelimit ?? options.timeLimit.code,
+      maxResults: maxResults ?? options.maxResults,
+      page: page ?? options.page,
+      backend: backend ?? options.backend,
     );
     return results.map(TextSearchResult.fromJson).toList();
   }
@@ -401,15 +416,21 @@ class DDGS {
   Future<List<ImageSearchResult>> imagesTyped(
     String query, {
     SearchOptions options = const SearchOptions(),
+    String? region,
+    String? safesearch,
+    String? timelimit,
+    int? maxResults,
+    int? page,
+    String? backend,
   }) async {
     final results = await images(
       query,
-      region: options.region.code,
-      safesearch: options.safeSearch.code,
-      timelimit: options.timeLimit.code,
-      maxResults: options.maxResults,
-      page: options.page,
-      backend: options.backend,
+      region: region ?? options.region.code,
+      safesearch: safesearch ?? options.safeSearch.code,
+      timelimit: timelimit ?? options.timeLimit.code,
+      maxResults: maxResults ?? options.maxResults,
+      page: page ?? options.page,
+      backend: backend ?? options.backend,
     );
     return results.map(ImageSearchResult.fromJson).toList();
   }
@@ -418,15 +439,21 @@ class DDGS {
   Future<List<VideoSearchResult>> videosTyped(
     String query, {
     SearchOptions options = const SearchOptions(),
+    String? region,
+    String? safesearch,
+    String? timelimit,
+    int? maxResults,
+    int? page,
+    String? backend,
   }) async {
     final results = await videos(
       query,
-      region: options.region.code,
-      safesearch: options.safeSearch.code,
-      timelimit: options.timeLimit.code,
-      maxResults: options.maxResults,
-      page: options.page,
-      backend: options.backend,
+      region: region ?? options.region.code,
+      safesearch: safesearch ?? options.safeSearch.code,
+      timelimit: timelimit ?? options.timeLimit.code,
+      maxResults: maxResults ?? options.maxResults,
+      page: page ?? options.page,
+      backend: backend ?? options.backend,
     );
     return results.map(VideoSearchResult.fromJson).toList();
   }
@@ -435,18 +462,25 @@ class DDGS {
   Future<List<NewsSearchResult>> newsTyped(
     String query, {
     SearchOptions options = const SearchOptions(),
+    String? region,
+    String? safesearch,
+    String? timelimit,
+    int? maxResults,
+    int? page,
+    String? backend,
   }) async {
     final results = await news(
       query,
-      region: options.region.code,
-      safesearch: options.safeSearch.code,
-      timelimit: options.timeLimit.code,
-      maxResults: options.maxResults,
-      page: options.page,
-      backend: options.backend,
+      region: region ?? options.region.code,
+      safesearch: safesearch ?? options.safeSearch.code,
+      timelimit: timelimit ?? options.timeLimit.code,
+      maxResults: maxResults ?? options.maxResults,
+      page: page ?? options.page,
+      backend: backend ?? options.backend,
     );
     return results.map(NewsSearchResult.fromJson).toList();
   }
+
 
   /// Maps search with strongly-typed results.
   Future<List<MapsResult>> mapsTyped(
@@ -606,7 +640,7 @@ class DDGS {
         enginesQueried: 0,
         totalEngines: min(enginesList.length, maxWorkers),
         resultsFound: 0,
-      ));
+      ),);
 
       final futures = <Future<void>>[];
       var workersStarted = 0;
@@ -646,7 +680,7 @@ class DDGS {
                 engine: engine.name,
                 fetchDuration: stopwatch.elapsed,
                 totalResultsSoFar: resultsFound + results.length,
-              ));
+              ),);
 
               resultsFound += results.length;
               seenProviders.add(engine.provider);
@@ -666,7 +700,7 @@ class DDGS {
                 resultsFound: resultsFound,
                 completedEngines: completedEngines,
                 failedEngines: failedEngines,
-              ));
+              ),);
             }
           }
         })();
@@ -684,7 +718,7 @@ class DDGS {
           completedEngines: completedEngines,
           failedEngines: failedEngines,
           status: 'Completed',
-        ));
+        ),);
       }
     } catch (e) {
       if (!controller.isCancelled) {

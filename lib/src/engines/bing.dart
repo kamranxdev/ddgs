@@ -37,6 +37,9 @@ class BingEngine extends BaseSearchEngine<TextResult> {
   String get provider => 'bing';
 
   @override
+  double get priority => 3;
+
+  @override
   String get searchUrl => 'https://www.bing.com/search';
 
   @override
@@ -62,29 +65,132 @@ class BingEngine extends BaseSearchEngine<TextResult> {
     Map<String, dynamic>? extra,
   }) {
     final parts = region.toLowerCase().split('-');
-    // Note: Bing uses lang code, country code not needed for query
-    final lang = parts.length > 1 ? parts[1] : parts[0];
+    final country = parts[0];
+
+    const countryMap = {
+      'us': 'US',
+      'uk': 'GB',
+      'gb': 'GB',
+      'de': 'DE',
+      'fr': 'FR',
+      'es': 'ES',
+      'it': 'IT',
+      'jp': 'JP',
+      'cn': 'CN',
+      'ru': 'RU',
+      'br': 'BR',
+      'in': 'IN',
+      'au': 'AU',
+      'ca': 'CA',
+    };
+    final cc = countryMap[country] ?? country.toUpperCase();
+
+    // Qualify generic local-intent queries (e.g. 'weather today') with the country
+    // so search results reflect the requested region rather than the runner's IP address.
+    var finalQuery = query;
+    if (region != 'wt-wt' &&
+        (query.toLowerCase() == 'weather today' ||
+            query.toLowerCase() == 'weather')) {
+      const countryNames = {
+        'us': 'United States',
+        'uk': 'United Kingdom',
+        'gb': 'United Kingdom',
+        'de': 'Germany',
+        'fr': 'France',
+        'es': 'Spain',
+        'it': 'Italy',
+        'jp': 'Japan',
+        'in': 'India',
+      };
+      final countryName = countryNames[country] ?? cc;
+      finalQuery = '$query in $countryName';
+    }
+
+    final safeMap = {'on': 'strict', 'moderate': 'demote', 'off': 'off'};
+    final adlt = safeMap[safesearch.toLowerCase()] ?? 'demote';
 
     final payload = {
-      'q': query,
-      'pq': query,
-      'cc': lang,
+      'q': finalQuery,
+      'adlt': adlt,
     };
 
     if (timelimit != null) {
-      final d = (DateTime.now().millisecondsSinceEpoch / 86400000).floor();
-      final code = timelimit == 'y'
-          ? 'ez5_${d - 365}_$d'
-          : 'ez${{'d': '1', 'w': '2', 'm': '3'}[timelimit]}';
-      payload['filters'] = 'ex1:"$code"';
+      const ageMap = {
+        'd': 'age-1d',
+        'w': 'age-7d',
+        'm': 'age-30d',
+        'y': 'age-365d',
+      };
+      final age = ageMap[timelimit.toLowerCase()];
+      if (age != null) {
+        payload['qft'] = '+filterui:$age';
+      }
     }
 
     if (page > 1) {
-      payload['first'] = '${(page - 1) * 10}';
+      payload['first'] = '${(page - 1) * 10 + 1}';
       payload['FORM'] = 'PERE${page > 2 ? page - 2 : ''}';
     }
 
     return payload;
+  }
+
+  @override
+  Future<List<TextResult>?> search({
+    required String query,
+    String region = 'us-en',
+    String safesearch = 'moderate',
+    String? timelimit,
+    int page = 1,
+    Map<String, dynamic>? extra,
+  }) async {
+    final payload = buildPayload(
+      query: query,
+      region: region,
+      safesearch: safesearch,
+      timelimit: timelimit,
+      page: page,
+      extra: extra,
+    );
+
+    final parts = region.toLowerCase().split('-');
+    final country = parts[0];
+    final lang = parts.length > 1 ? parts[1] : parts[0];
+    const countryMap = {
+      'us': 'US',
+      'uk': 'GB',
+      'gb': 'GB',
+      'de': 'DE',
+      'fr': 'FR',
+      'es': 'ES',
+      'it': 'IT',
+      'jp': 'JP',
+      'cn': 'CN',
+      'ru': 'RU',
+      'br': 'BR',
+      'in': 'IN',
+      'au': 'AU',
+      'ca': 'CA',
+    };
+    final cc = countryMap[country] ?? country.toUpperCase();
+    final adlt = payload['adlt']?.toUpperCase() ?? 'DEMO';
+
+    final headers = {
+      'Accept-Language': '$lang-$cc,$lang;q=0.9',
+      'Cookie': 'SRCHHPGUSR=ADLT=$adlt',
+    };
+
+    final htmlText = await request(
+      searchMethod,
+      searchUrl,
+      params: payload,
+      headers: headers,
+    );
+
+    if (htmlText == null) return null;
+
+    final results = extractResults(htmlText);
+    return postExtractResults(results);
   }
 
   @override
